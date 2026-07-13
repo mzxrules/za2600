@@ -2,16 +2,18 @@
 ; mzxrules 2022
 ;==============================================================================
 
-RsInit_BlockCenter: SUBROUTINE
-    lda roomFlags
-    ora #RF_NO_ENCLEAR
+RsInit_StairsBlock_P402C: SUBROUTINE
+    lda #RF_NO_ENCLEAR
+    ora roomFlags
     sta roomFlags
+    lda #BL_PUSH_BLOCK
+    sta blType
+
     ldx #$40
     stx blX
     ldx #$2C
     stx blY
-    lda #BL_PUSH_BLOCK
-    sta blType
+
     ldy #1
 .loop
     lda rPF2Room+9,y
@@ -19,7 +21,4 @@ RsInit_BlockCenter: SUBROUTINE
     sta wPF2Room+9,y
     dey
     bpl .loop
-    lda #RS_NONE
-    sta roomRS
     rts
-    LOG_SIZE "RsInit_BlockCenter", RsInit_BlockCenter

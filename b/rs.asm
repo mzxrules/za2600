@@ -17,63 +17,49 @@ Cv_Del:
 
 Cv_DoorRepair:
     lda #EN_NPC_DOOR_REPAIR
-    sta npcType
-    lda #NPC_SPR_MAN | #NPC_CAVE
-    sta enState
-    rts
+    ldy #NPC_SPR_MAN | #NPC_CAVE
+    bne .Cv_SetNpcTypeAndState ; jmp
 
 Cv_Path1:
 Cv_Path2:
 Cv_Path3:
 Cv_Path4:
     lda #EN_NPC_PATH
-    sta npcType
-    lda #NPC_SPR_MAN | #NPC_CAVE
-    sta enState
-    rts
+    ldy #NPC_SPR_MAN | #NPC_CAVE
+    bne .Cv_SetNpcTypeAndState ; jmp
 
 Cv_Sword1:
 Cv_Sword2:
 Cv_Sword3:
 Cv_Note:
     lda #EN_NPC_GIVE_ONE
-    sta npcType
-    lda #NPC_SPR_MAN | #NPC_CAVE
-    sta enState
-    rts
+    ldy #NPC_SPR_MAN | #NPC_CAVE
+    bne .Cv_SetNpcTypeAndState ; jmp
 
 Cv_Rupees100:
 Cv_Rupees30:
 Cv_Rupees10:
     lda #EN_NPC_GIVE_ONE
-    sta npcType
-    lda #NPC_SPR_MONSTER | #NPC_CAVE
-    sta enState
-    rts
+    ldy #NPC_SPR_MONSTER | #NPC_CAVE
+    bne .Cv_SetNpcTypeAndState ; jmp
 
 Cv_MoneyGame:
     lda #EN_NPC_GAME
-    sta npcType
-    lda #NPC_SPR_MAN | #NPC_CAVE
-    sta enState
-    rts
+    ldy #NPC_SPR_MAN | #NPC_CAVE
+    bne .Cv_SetNpcTypeAndState ; jmp
 
 Cv_Shop1:
 Cv_Shop2:
 Cv_Shop3:
 Cv_Shop4:
     lda #EN_NPC_SHOP
-    sta npcType
-    lda #NPC_SPR_SHOP | #NPC_CAVE
-    sta enState
-    rts
+    ldy #NPC_SPR_SHOP | #NPC_CAVE
+    bne .Cv_SetNpcTypeAndState ; jmp
 
 Cv_Potion:
     lda #EN_NPC_SHOP
-    sta npcType
-    lda #NPC_SPR_WOMAN | #NPC_CAVE
-    sta enState
-    rts
+    ldy #NPC_SPR_WOMAN | #NPC_CAVE
+    bne .Cv_SetNpcTypeAndState ; jmp
 
 Rs_TakeHeartRupee:
     lda #EN_NPC_APPEAR
@@ -85,34 +71,25 @@ Rs_TakeHeartRupee:
 Cv_TakeHeartRupee:
 Cv_GiveHeartPotion:
     lda #EN_NPC_SHOP2
-    sta npcType
-    lda #NPC_SPR_MAN | #NPC_CAVE
-    sta enState
-    rts
+    ldy #NPC_SPR_MAN | #NPC_CAVE
+    bne .Cv_SetNpcTypeAndState ; jmp
 
-Cv_MesgHintGrave: SUBROUTINE
+Cv_MesgHintGrave:
 Cv_MesgHintLostWoods:
 Cv_MesgHintLostHills:
 Cv_MesgHintTreeAtDeadEnd:
     lda #EN_NPC
+    ldy #NPC_SPR_WOMAN | #NPC_CAVE
+
+.Cv_SetNpcTypeAndState
     sta npcType
-    lda #NPC_SPR_WOMAN | #NPC_CAVE
-    sta enState
+    sty enState
     rts
 
 Rs_Npc:
     lda #EN_NPC_APPEAR
     sta enType
     lda #EN_NPC
-    sta npcType
-    lda #RS_NONE
-    sta roomRS
-    rts
-
-Rs_NpcMonster:
-    lda #EN_NPC_APPEAR
-    sta enType
-    lda #EN_NPC_MONSTER
     sta npcType
     lda #RS_NONE
     sta roomRS
@@ -219,6 +196,59 @@ Rs_Cave:
     lda #MS_PLAY_THEME_L
     jmp RETURN_WORLD
 
+;==============================================================================
+; Rs_SelectEnSlotByPri
+;----------
+; Selects a slot to insert an entity into based on entity priority.
+; It is assumed that the slot will be used for an entity that must be created.
+; X - Returns enNum slot to overwrite
+; Y - Untouched
+;==============================================================================
+Rs_SelectEnSlotByPri: SUBROUTINE
+; Priority ranges from 0 to 3, with 3 being highest/most protected.
+; 0 - EN_NONE (slot always free)
+; 1 - EN_ITEM when an rng drop
+; 2 - Most entities
+; 3 - EN_STAIRS, EN_ITEM when a perm drop. It is assumed only two can exist.
+;
+; When slot priority is 0, that slot is selected. slot0 must wins 0 tie.
+; When slot priority is 3, the other slot is selected. a tie is invalid.
+
+; pre-load result
+    ldx #0
+
+; check slot0
+    lda enType
+    beq .select_slot0   ; Slot0 Pri = 0
+    cmp #EN_STAIRS+1
+    bcs .slot0_is_pri2  ; Slot0 Pri = 2
+; is EN_ITEM or EN_STAIRS
+    bit enState
+    bvs .select_slot1   ; Slot0 Pri = 3
+;   bvc .slot0_is_pri1  ; Slot0 Pri = 1
+
+; check slot1
+; Since slot0 priority can only be 1 or 2, all 4 cases are solved trivially:
+;
+; slot1 priority 0: 0 <= 1 to 2, select slot1
+; slot1 priority 1: 1 <= 1 to 2, select slot1
+; slot1 priority 2: 2 >= 1 to 2, select slot0
+; slot1 priority 3: 3 >  1 to 2, select slot0
+
+.slot0_is_pri1
+.slot0_is_pri2
+    lda enType+1
+    beq .select_slot1 ; Slot1 Pri = 0
+    cmp #EN_STAIRS+1
+    bcs .select_slot0 ; Slot1 Pri = 2
+    bit enState+1
+    bvs .select_slot0 ; Slot1 Pri = 3
+;   bvc .select_slot1 ; Slot1 Pri = 1
+
+.select_slot1
+    inx
+.select_slot0
+    rts
 
 ;==============================================================================
 ; Rs_SpawnPermItem
@@ -229,20 +259,7 @@ Rs_Cave:
 ; RsSpawnItemExPos  = Item ExPos. See EnItem for more info
 ;==============================================================================
 Rs_SpawnPermItem: SUBROUTINE
-; select entity slot for our permanent item
-; if enType = EN_NONE, slot 0
-; if enType = EN_ITEM, slot 1 if enType + 1 is > EN_ITEM, else slot 0
-; if enType > EN_ITEM, slot 1 always as a failsafe
-    ldx #0
-    lda enType
-    beq .set_item_slot ; slot 0 is free
-    inx ; #1
-    cmp #EN_ITEM+1
-    bcs .set_item_slot ; force select slot 1
-    lda enType+1
-    cmp #EN_ITEM+1
-    bcc .set_item_slot
-    dex ; #0
+    jsr Rs_SelectEnSlotByPri
 
 .set_item_slot
     lda #EN_ITEM
@@ -295,22 +312,11 @@ Rs_ItemCheckAppear: SUBROUTINE
     rts
 
 Rs_EntDungBush: SUBROUTINE
-    ldx #0
-    lda enType
-    beq .select_slot ; #EN_NONE
-    inx
-.select_slot
-    lda #$40
-    sta en0X,x
-    lda #$1C
-    sta en0Y,x
-    lda #EN_STAIRS
-    sta enType,x
-    lda #EN_STAIRS_DISPLAY_ONLY
-    sta cdStairType,x
     lda #RS_ENT_DUNG_STAIRS
     sta roomRS
-    rts
+    ldx #EN_STAIRS_DISPLAY_ONLY
+    ldy #STAIR_POS_P401C
+    bne PlaceStairs ; jmp
 
 Rs_EntDungStairs: SUBROUTINE
     ldx #$40
@@ -339,35 +345,46 @@ STAIR_POS_P1834 = 1
 STAIR_POS_P7448 = 2
 STAIR_POS_P742C = 3 ; Unused
 STAIR_POS_P2828 = 4
+STAIR_POS_P401C = 5
 
 ; Y = Stair Position LUT index
 PlaceStairs: ; SUBROUTINE
-    ldx #0
-    lda enType
-    cmp #EN_NONE
-    beq .entity_index_set
-    inx
+    ldx #EN_STAIRS_HIDE_IF_OBSCURED
+; X = Stair Type
+PlaceStairs_Type:
+    lda #EN_STAIRS
+    cmp enType
+    beq .rts
+    cmp enType+1
+    beq .rts
+
+    txa
+    pha ; type
+
+    jsr Rs_SelectEnSlotByPri
+
 .entity_index_set
     lda #EN_STAIRS
-    cmp enType,x
-    beq .rts
     sta enType,x
+    lda #NPC_HIGH_PRIORITY
+    sta enState,x
+
+    sty cdStairPos,x
     lda #$80
     sta en0Y,x
-    lda #EN_STAIRS_HIDE_IF_OBSCURED
+    pla ; type
     sta cdStairType,x
-    sty cdStairPos,x
 .rts
     rts
 
-Rs_BlockPathStairs: ; SUBROUTINE
+Rs_StairsBlockPath: ; SUBROUTINE
     lda roomFlags
     and #RF_EV_CLEAR
     beq .rts
     ldy #STAIR_POS_P1834
     bpl PlaceStairs ; jmp
 
-Rs_BlockDiamondStairs: ; SUBROUTINE
+Rs_StairsBlock_P403C: ; SUBROUTINE
 Rs_Stairs: ;SUBROUTINE
     lda roomFlags
     and #RF_EV_CLEAR
@@ -375,15 +392,17 @@ Rs_Stairs: ;SUBROUTINE
     ldy #STAIR_POS_P402C
     bpl PlaceStairs ; jmp
 
-Rs_BlockArrowStairs:
-Rs_BlockLeftStairs: ; SUBROUTINE
+Rs_StairsBlock_P402C:
+Rs_StairsBlockArrow:
+Rs_StairsBlock_P1C2C: ; SUBROUTINE
     lda roomFlags
     and #RF_EV_CLEAR
     beq .rts
     ldy #STAIR_POS_P7448
     bpl PlaceStairs ; jmp
 
-Rs_BlockSpiralStairs: ; SUBROUTINE
+Rs_StairsBlockSpiralKey
+Rs_StairsBlockSpiral: ; SUBROUTINE
     lda roomFlags
     and #RF_EV_CLEAR
     beq .rts
@@ -461,6 +480,7 @@ Rs_EntCaveWallBlocked
 .rts
     rts
 
+; Read Rs_EntCaveBushBlocked
 Rs_EntDungBushBlocked: SUBROUTINE ; $40, $1C
     SET_BUSH_DESTROY_XY 40, 1C
 Rs_EntCaveBushBlocked_P3428:
@@ -477,7 +497,7 @@ Rs_EntCaveBushBlocked_P6C18:
     SET_BUSH_DESTROY_XY 6C, 18
 
 ;==============================================================================
-; Rs_EntCaveWallBlocked
+; Rs_EntCaveBushBlocked
 ;----------
 ; Tests if a bush was destroyed by fire.
 ;----------
@@ -508,7 +528,7 @@ Rs_EntCaveBushBlocked
     lda rWorldRoomFlags,y
     ora #WRF_SV_DESTROY
     sta wWorldRoomFlags,y
-    rts ; jmp RsInit_Bush
+    rts ; jmp RsInit_Bush_PXXYY
 .skip_rts
     pla
     pla

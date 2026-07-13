@@ -12,6 +12,7 @@ Bosses:
 Enemies:
     Wizrobes - have sprites, need custom room collision routine
     Gel - Fix overtime budget (See EnMove_Card_WallCheck)
+        - Overtime may have been caused by Gel spawned OOBs
     Armos - Make stairs/item appear
     Blue Leevers - need behavior
     Base Enemy - Environment Missile attack?
@@ -133,9 +134,8 @@ player is in.
     * LV_A0, LV_B0 represents the overworld. These are negative in value
     * LV_A1-LV_A9, LV_B1-LV_B9 are dungeons 1-9. These are positive in value
 
-The second definition of world is linked to rom and ram bank data.
-
-In the level data, there are only three worlds per quest.
+The second definition of world is linked to rom and ram bank data. In the
+level data, there are only three worlds per quest.
     * World 0 stores Q1 Overworld
     * World 1 stores Q1 Levels 1 thru 6
     * World 2 stores Q1 Levels 7 thru 9
@@ -175,14 +175,14 @@ is stored for each room:
 - The background and foreground colors of the room.
 - Whether a dungeon room's "walls" can be crossed with the hover boots
 - Whether a dungeon room should be dark.
-- roomRS, RoomScript that should execute while in the room
+- roomRS, the RoomScript that should execute while in the room
 - roomEX, the RoomScript extra parameter
-- roomEN, the room encounter
+- roomEN, the room's enemy encounter
 
 The Python script world.py is responsible for packing the level editor data.
 
 ===============================================================================
-> The World Format - Room Sprite and Door Flag packing
+> The World Format - Room Sprites and Door Flag packing
 ===============================================================================
 
 The overworld seems to need more PF2 strips than PF1
@@ -368,30 +368,29 @@ received.
     Enemies at the start of the array always spawn, while enemies at the end
     may not depending on roomENCount
 
-    roomENCount tracks the number of living enemies. When it reaches 0,
-    RF_EV_ENCLEAR will be set. This enables the ClearDrop system
+    roomENCount tracks the number of living enemies.
+    DELETED BEHAVIOR: When it reaches 0, RF_EV_ENCLEAR will be set. This
+    enables the ClearDrop system
 
 ===============================================================================
-> Systems - EnSystem - LastDraw
+> Systems - EnSystem - LastDrawn
 ===============================================================================
 
-    EN_LAST_DRAWN   ; Stores 1 if current entity is was given draw priority
-                    ; last frame
+    EN_LAST_DRAWN   ; If set, the current entity was given draw priority,
+                    ; verifying that the built-in collision flags are valid
 
-    In EnDraw_Del, EN_LAST_DRAWN is clear if entity 0 is to be drawn, and set
-    if entity 1 is to be drawn.
+    In EnDraw_Del, EN_LAST_DRAWN will be assigned depending on the entity id
+        * If entity 0 is drawn, the flag is cleared
+        * If entity 1 is drawn, the flag is set
 
-    Once the frame is rendered, an entity can test against EN_LAST_DRAWN to
-    determine if it was drawn that previous frame, and in turn use the prior
-    built-in collision result.
-
-    Entity 1 is executed first, which is why EnDraw_Del sets the flag to on
-    for Entity 1 being drawn. When swapping to Entity 0, the flag is toggled.
+    After the frame is rendered and the built-in collision flags are set,
+    the entites are processed. Entity 1 executes first, then after processing
+    EN_LAST_DRAWN is toggled before executing Entity 0.
 
     Entity deletions do not have to be factored into flag state:
         If Entity 1 is deleted that frame, execution simply moves to Entity 0
-        If Entity 0 is deleted, the flag becomes desynced, there are no more
-            entities to process anyway.
+        If Entity 0 is deleted, the flag becomes desynced, but no more entities
+            are left to process anyway.
 
     The following is a logic table to show how EN_LAST_DRAWN (Pri) should
     ideally be set when an entity removes itself.
@@ -418,26 +417,75 @@ The typical initialization chain is this:
     * npcType set to the enType for the actor
     * enState is set to NPC_SPR_* and possibly NPC_CAVE
 
-The NPC_CAVE affects how the roomEX flag will be interpreted.
-When set, roomEX is expected to contain the CV_* enum
-When not set, roomEX contains a MESG_* enum
+The flag NPC_CAVE affects how the roomEX flag will be interpreted.
+    * When set, roomEX is expected to contain the CV_* enum
+    * When not set, roomEX contains a MESG_* enum
+
+On the overworld, entering a cave will set the RoomScript to Rs_Cave. Then
+on RF_EV_LOADED, Cv_Del will configure the Npc's properties.
+
+In dungeons, RoomScript Rs_Npc and Rs_TakeHeartRupee are the only ones that
+should be set to manually spawn an NPC. Rs_Npc will instead use the MESG_*
+value to select the Npc's properties.
 
 ===============================================================================
-> Systems - ItemGet (SUBROUTINE)
+> Systems - Npcs: Items
 ===============================================================================
 
-    Sets up Get Item pose
+Item collecting is a key objective in the game. With it come different
+intertwined systems for offering an item for collection to the player, and
+giving some sort of fanfare for when the player obtains the item.
+
+As a result, there are a couple of different systems for handling items.
+
+GiItemDel (SUBROUTINE)
+    Gives the player an item immediately, setting any appropriate collection
+        flags or state.
+    For commonly dropped items, plays an item pickup sfx
+
+ItemGet (SUBROUTINE)
+    Sets up Get Item pose for the player
     Sets up Get Item or Get Triforce music sequence
-    Gives player an item immediately
-    Transforms Entity 0 into EN_ITEM_GET
+    Transforms the calling entity into EN_ITEM_GET
+    Calls GiItemDel
 
     EN_ITEM, EN_NPC_GIVE_ONE, EN_NPC_SHOP are the only dependenants
 
+En_Item (Entity)
+    Used to create a visible item that the player can touch to collect.
+    There are two modes of behavior.
 
-Additionally, the ItemGet system allows for Link to hold items above his head.
-Affects EnClearDrop and EnShopkeeper var allocation
-enState stores ItemGet trigger, for restoring EnClearDrop and playing MS
+    EN_ITEM_TYPE_RNG
+    It can act as a random drop for an enemy when it is killed. When this
+    happens, the enemy entity will transmute into an EN_ITEM, allowing it
+    to be placed at the enemy's coordinates. The item will disappear after
+    a set time.
 
+    EN_ITEM_TYPE_PERMANENT
+    The item is created by a RoomScript to be a permanent collectible.
+    This is done by calling Rs_SpawnPermItem.
+    When touched, ItemGet or GiItemDel will be called.
+
+    EN_ITEM_SET_EXPOS
+    When spawned as a permanent item, an ItemExPos parameter is passed in.
+    This one byte value is converted into an x,y position.
+
+    If ItemExPos == 0, (x, y) is set to ($40, $2C), the room center.
+    Otherwise:
+        xxxx_1111 = x lookup index into EnItem_ExPosX
+        1111_xxxx = y, such that y * 4 + $10 = position
+
+Rs_SpawnPermItem (SUBROUTINE)
+    Overwrites an entity slot with an En_Item that gives a permanent item.
+    In cases where both slots are full, the routine will replace the entity
+    with the lower priority value.
+
+En_ItemGet (Entity)
+    Shows what item the player has recently obtained above their head.
+    Calling ItemGet (SUBROUTINE) transmutes an entity into this one.
+
+    For important items, it checks the current music sequence state to
+    determine how long to hold up items for.
 
 ===============================================================================
 > Halt Game
@@ -1040,7 +1088,7 @@ Due to the complexities involved with positioning sprites on the Atari 2600,
 the world view coordinate system follows what fits best for rendering, over
 what one might consider to be a "sensible" way to map the screen space.
 
-As of Jan 8th, 2026 this is how the things work.
+As of Jan 8th, 2026 this is how things work.
 
 The intended maximum visible world view is 160 scanlines tall, rendered on
 scanlines 66 to 225 inclusive, with overdraw on scanlines 65 and 226.
@@ -1074,7 +1122,7 @@ en0X, en0Y / en1X, en1Y (enemy 0 and 1 position)
 The above store the left, bottom position of the sprite.
 A position of (0, 0) would place the sprite at
 x = color pixel 12
-y = scanlines 240-241 / kernel iterator of -8
+y = scanlines 240-241, or kernel iterator of -8
 
 
 m0X, m0Y (player missile render object and collider position)
@@ -1083,7 +1131,7 @@ m1X, m1Y (enemy missile render object)
 The above stores left, bottom position of the sprite.
 A position of (0, 0) would place the sprite at
 x = color pixel 11
-y = scanlines 240-241* / kernel iterator of -8
+y = scanlines 240-241*, or kernel iterator of -8
 
 m1Y is drawn to scanlines 239-240
 

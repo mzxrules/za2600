@@ -349,12 +349,12 @@ UPDATE_PL_HEALTH: SUBROUTINE
     sta plStun
     tya
     bit ITEMV_RING_RED
-    bpl .checkBlueRing ; #ITEMF_RING_RED
+    bpl .checkBlueRing ; no #ITEMF_RING_RED
     sec
     ror
     ;bit ITEMV_RING_BLUE
 .checkBlueRing
-    bvc .addDamage ; #ITEMF_RING_BLUE
+    bvc .addDamage ; no #ITEMF_RING_BLUE
     sec
     ror
 .addDamage
@@ -496,9 +496,7 @@ Rs_Del:
     lda RsL,x
     pha
 En_NpcLevel:
-En_ArrowStairs:
 Rs_None:
-Rs_BlockCenter:
 Rs_FairyFountain:
-Rs_BAD_HIDDEN_CAVE:
+Rs_BadHiddenCave:
     rts

@@ -6,7 +6,7 @@ EnDraw_BossManhandla: SUBROUTINE
     lda Frame
     ror ; carry = frame % 2
     lda enState
-    and #$0F
+    and #EN_BOSS_MANHANDLA_HEAD_MASK
     bcs .renderRight
 
 .renderLeft

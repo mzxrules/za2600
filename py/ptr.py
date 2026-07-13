@@ -110,6 +110,7 @@ Entity_Table = [
     "En_ZolGel",       "SEG_50", "SEG_46", "EnDraw_Appear",
     "En_Gel",          "SEG_50", "SEG_42", "EnDraw_Gel",
 
+    # Enemy entities past this point will instant spawn
     "En_Test",         "SEG_44", "SEG_42", "EnDraw_Darknut",
     #"En_TestMissile",  "SEG_44", "SEG_46", "EnDraw_TestMissile",
     #"En_TestColor",    "SEG_47", "SEG_42", "EnDraw_TestColor",
@@ -133,7 +134,6 @@ Entity_Table = [
 
     "En_Waterfall",    "SEG_NA", "SEG_46", "EnDraw_Waterfall",
     "En_RollingRock",  "SEG_45", "SEG_46", "EnDraw_RollingRock",
-    "En_ArrowStairs",  "SEG_45", "SEG_42", "EnDraw_None",
     "En_Appear",       "SEG_45", "SEG_46", "EnDraw_Appear",
 ]
 
@@ -176,15 +176,16 @@ HaltTask_Table = [
 
 RoomScript_Table = [
     "Rs_None",                      "RsInit_None",
-    "Rs_BlockCenter",               "RsInit_BlockCenter",
-    "Rs_BlockLeftStairs",           "RsInit_BlockLeftStairs",
-    "Rs_BlockDiamondStairs",        "RsInit_BlockDiamondStairs",
-    "Rs_BlockSpiralStairs",         "RsInit_BlockSpiral",
-    "Rs_BlockPathStairs",           "RsInit_BlockPathStairs",
-    "Rs_BlockArrowStairs",          "RsInit_BlockArrowStairs",
+    "Rs_StairsBlock_P402C",         "RsInit_StairsBlock_P402C",
+    "Rs_StairsBlock_P1C2C",         "RsInit_StairsBlock_P1C2C",
+    "Rs_StairsBlock_P403C",         "RsInit_StairsBlock_P403C",
+    "Rs_StairsBlockPath",           "RsInit_StairsBlockPath",
+    "Rs_StairsBlockArrow",          "RsInit_StairsBlockArrow",
+    "Rs_StairsBlockSpiral",         "RsInit_StairsBlockSpiral",
+    "Rs_StairsBlockSpiralKey",      "RsInit_StairsBlockSpiralKey",
     "Rs_StairsEast",                "RsInit_StairsEast",
     "Rs_StairsEastCenterKey",       "RsInit_StairsEast",
-    "Rs_BAD_HIDDEN_CAVE",           "RsInit_None",
+    "Rs_BadHiddenCave",             "RsInit_None",
     "Rs_EntCaveWallLeftBlocked",    "RsInit_EntCaveWallLeftBlocked",
     "Rs_EntCaveWallCenterBlocked",  "RsInit_EntCaveWallCenterBlocked",
     "Rs_EntCaveWallRightBlocked",   "RsInit_EntCaveWallRightBlocked",
@@ -215,7 +216,6 @@ RoomScript_Table = [
     "Rs_ItemKey",                   "RsInit_None",
     "Rs_Maze",                      "RsInit_None",
     "Rs_Npc",                       "RsInit_None",
-    "Rs_NpcMonster",                "RsInit_None",
     "Rs_TakeHeartRupee",            "RsInit_None",
     "Rs_RaftSpot",                  "RsInit_None",
     "Rs_ShoreItem",                 "RsInit_None",
@@ -342,7 +342,6 @@ tbl = [
         "BlU",
         "BlD",
         "BlPushBlock",
-        "BlPushBlockLeft",
         "BlPathPushBlock",
         "BlPushBlockWaterfall",
         "BlPushBlockArrow",

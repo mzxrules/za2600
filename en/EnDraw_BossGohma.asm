@@ -3,10 +3,8 @@
 ;==============================================================================
 
 EnDraw_BossGohma: SUBROUTINE
-
     ldy enGohmaCiColor
     jsr EnDraw_PosAndStunColor
-
 
     lda Frame
     and #1
@@ -18,20 +16,14 @@ EnDraw_BossGohma: SUBROUTINE
     sta enX
 .skipSprShift
 
-    lda Frame
-    and #$10
-    lsr
-    lsr
-    lsr
-    lsr
+    lda enState
+    and #EN_BOSS_GOHMA_ANIM_MIRROR
     tax
     lda BossGohma_Reflect,x
     sta wREFP1_T
-    txa
+    lda enState
     eor BossGohma_SprFlip,y
-    clc
-    adc enState
-    and #7
+    and #[#EN_BOSS_GOHMA_ANIM_MASK | #EN_BOSS_GOHMA_ANIM_MIRROR]
     tay
 
     lda BossGohma_SprL,y
@@ -52,9 +44,11 @@ EnDraw_BossGohma: SUBROUTINE
 
 
 BossGohma_SprL:
-    .byte #>SprGohma0, #>SprGohma1, #>SprGohma2, #>SprGohma3, #>SprGohma4, #>SprGohma5, #>SprGohma2, #>SprGohma3
+    .byte #>SprGohma0, #>SprGohma1, #>SprGohma2, #>SprGohma3
+    .byte #>SprGohma4, #>SprGohma5, #>SprGohma2, #>SprGohma3
 BossGohma_SprH:
-    .byte #<SprGohma0, #<SprGohma1, #<SprGohma2, #<SprGohma3, #<SprGohma4, #<SprGohma5, #<SprGohma2, #<SprGohma3
+    .byte #<SprGohma0, #<SprGohma1, #<SprGohma2, #<SprGohma3
+    .byte #<SprGohma4, #<SprGohma5, #<SprGohma2, #<SprGohma3
 
 BossGohma_SprFlip:
     .byte 0, 1

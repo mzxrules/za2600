@@ -1,10 +1,11 @@
 ;==============================================================================
 ; mzxrules 2021
 ;==============================================================================
-EN_DARKNUT_TYPE_RED = $0
-EN_DARKNUT_TYPE_BLUE = $1
-EN_DARKNUT_TYPE_MASK = $1
 
+; enState flags
+EN_DARKNUT_TYPE_MASK    = $01
+EN_DARKNUT_TYPE_RED     = $00
+EN_DARKNUT_TYPE_BLUE    = $01
 
 En_DarknutBlue: SUBROUTINE
     lda #EN_DARKNUT_TYPE_BLUE

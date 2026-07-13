@@ -2,6 +2,11 @@ char ' '
 : "q"
 wait for 1
 set "local1" to "$lvlrs.('roomId')"
+set "local2" to 12
+if "$Rs&local1&" === "Rs_BadHiddenCave" "color_set"
+if "$Rs&local1&" === "Rs_BadCave" "color_set"
+set "local2" to 15
+: "color_set"
 
 put c02 CustomBlock "$x2_&local1&.0" at "('thisx'+1)" "thisy"
 put c02 CustomBlock "$x2_&local1&.1" at "('thisx'+2)" "thisy"
@@ -9,6 +14,6 @@ loop start
 put c0f CustomBlock p20 at "('thisx'+4+'loopcount')" "thisy"
 loop for 32
 loop start
-put c0f CustomBlock "$Rs&local1&.&loopcount&" at "('thisx'+4+'loopcount')" "thisy"
+put "local2" CustomBlock "$Rs&local1&.&loopcount&" at "('thisx'+4+'loopcount')" "thisy"
 loop for "('$Rs&local1&.length'-1)"
 goto "q"

@@ -238,7 +238,7 @@ HbEnSq4: SUBROUTINE
 ;----------
 ; Tests if the player attack has collided with EnBB
 ; - Kills player arrow/swordfx attacks when collided
-; X = enNum
+; X = enNum (preserved)
 ;==============================================================================
 HbPlAttCollide_EnBB:
     lda en0X,x
@@ -292,12 +292,11 @@ HbPlAttCollide: SUBROUTINE
     rts
 
 ;==============================================================================
-; HbPlAttCollide (Callee manually sets hb_bb_x, hb_bb_y)
-; HbPlAttCollide_EnBB (hb_bb_x, hb_bb_y is assigned to en0X, en0Y)
+; HbPlAttCollide_Invisible (Callee manually sets hb_bb_x, hb_bb_y)
 ;----------
 ; Tests if the player attack has collided with EnBB
 ; - Preserves player arrow/swordfx attacks when collided
-; X = enNum
+; X = enNum (preserved)
 ;==============================================================================
 HbPlAttCollide_Invisible: SUBROUTINE
     lda #HB_BOX_HIT

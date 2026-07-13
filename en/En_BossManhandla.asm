@@ -1,12 +1,22 @@
 ;==============================================================================
 ; mzxrules 2024
 ;==============================================================================
-EN_BOSS_MANHANDLA_END_BOUNCE = #$40
+
+; enState flags
+EN_BOSS_MANHANDLA_INIT          = #$80
+EN_BOSS_MANHANDLA_END_BOUNCE    = #$40
+EN_BOSS_MANHANDLA_HEAD_MASK     = #$0F
+EN_BOSS_MANHANDLA_HEAD_L        = #[1 << #EN_DIR_L]
+EN_BOSS_MANHANDLA_HEAD_R        = #[1 << #EN_DIR_R]
+EN_BOSS_MANHANDLA_HEAD_U        = #[1 << #EN_DIR_U]
+EN_BOSS_MANHANDLA_HEAD_D        = #[1 << #EN_DIR_D]
+
+; Head flags also apply to enManhandlaHitFlags and enManhandlaInvince
 
 En_BossManhandla: SUBROUTINE
     bit enState
     bmi .main
-    lda #$8F
+    lda #[#EN_BOSS_MANHANDLA_INIT | #EN_BOSS_MANHANDLA_HEAD_MASK]
     sta enState
 
 ; 4 hp per head
@@ -48,7 +58,7 @@ En_BossManhandla: SUBROUTINE
     jsr HbPlAttCollide
     lda HbResult
     bpl .checkHitRight ; not HB_BOX_HIT
-    lda #EN_BLOCKED_DIR_L
+    lda #EN_BOSS_MANHANDLA_HEAD_L
     sta enManhandlaHitFlags
 
 .checkHitRight
@@ -59,7 +69,7 @@ En_BossManhandla: SUBROUTINE
     jsr HbPlAttCollide
     lda HbResult
     bpl .checkHitUp ; not HB_BOX_HIT
-    lda #EN_BLOCKED_DIR_R
+    lda #EN_BOSS_MANHANDLA_HEAD_R
     ora enManhandlaHitFlags
     sta enManhandlaHitFlags
 
@@ -74,7 +84,7 @@ En_BossManhandla: SUBROUTINE
     jsr HbPlAttCollide
     lda HbResult
     bpl .checkHitDown ; not HB_BOX_HIT
-    lda #EN_BLOCKED_DIR_U
+    lda #EN_BOSS_MANHANDLA_HEAD_U
     ora enManhandlaHitFlags
     sta enManhandlaHitFlags
 
@@ -86,7 +96,7 @@ En_BossManhandla: SUBROUTINE
     jsr HbPlAttCollide
     lda HbResult
     bpl .checkHitComplete ; not HB_BOX_HIT
-    lda #EN_BLOCKED_DIR_D
+    lda #EN_BOSS_MANHANDLA_HEAD_D
     ora enManhandlaHitFlags
     sta enManhandlaHitFlags
 
@@ -104,14 +114,23 @@ En_BossManhandla: SUBROUTINE
     lda #SLOT_F0_EN
     sta BANK_SLOT
 
+; factor in head invincibility
+;
+; When a head is attacked, it becomes temporarily invincible while Manhandla
+; is stunned.
+; enManhandlaInvince tracks which heads are currently invincible.
+; By toggling those bits (with eor), it creates a bitmask that when applied
+; to enManhandlaHitFlags zeroes any hits on invincible heads.
+; enState, which tracks which heads are alive, is applied as a mask to
+; invalidate hits that connected to any "phantom" head.
     lda enManhandlaInvince
-    eor #%1111
+    eor #EN_BOSS_MANHANDLA_HEAD_MASK
     and enManhandlaHitFlags
     and enState
     sta enManhandlaHitFlags
     beq .endCheckDamaged
 
-; update invince flags
+; Any heads hit should now be marked as invincible
     ora enManhandlaInvince
     sta enManhandlaInvince
 
@@ -121,7 +140,7 @@ En_BossManhandla: SUBROUTINE
 
 ; update hp
 .updateHpLeft
-    lda #EN_BLOCKED_DIR_L
+    lda #EN_BOSS_MANHANDLA_HEAD_L
     and enManhandlaHitFlags
     beq .updateHpRight
 
@@ -129,7 +148,7 @@ En_BossManhandla: SUBROUTINE
     jsr En_BossManhandlaUpdateHp
 
 .updateHpRight
-    lda #EN_BLOCKED_DIR_R
+    lda #EN_BOSS_MANHANDLA_HEAD_R
     and enManhandlaHitFlags
     beq .updateHpUp
 
@@ -137,7 +156,7 @@ En_BossManhandla: SUBROUTINE
     jsr En_BossManhandlaUpdateHp
 
 .updateHpUp
-    lda #EN_BLOCKED_DIR_U
+    lda #EN_BOSS_MANHANDLA_HEAD_U
     and enManhandlaHitFlags
     beq .updateHpDown
 
@@ -145,7 +164,7 @@ En_BossManhandla: SUBROUTINE
     jsr En_BossManhandlaUpdateHp
 
 .updateHpDown
-    lda #EN_BLOCKED_DIR_D
+    lda #EN_BOSS_MANHANDLA_HEAD_D
     and enManhandlaHitFlags
     beq .testHp
 
@@ -154,7 +173,7 @@ En_BossManhandla: SUBROUTINE
 
 .testHp
     lda enState
-    and #$0F
+    and #EN_BOSS_MANHANDLA_HEAD_MASK
     bne .endCheckDamaged
     jsr EnSysRoomKill
     jmp EnSys_KillEnemyB
@@ -183,14 +202,14 @@ En_BossManhandla: SUBROUTINE
     sta BANK_SLOT
 
     lda #1
-    sta Temp3 ; Loop
+    sta enManhandlaLoopTemp ; Loop
 
 .movement_loop
 
-; calculate speed factor
+; calculate speed factor by counting the number of live heads
     ldy #0
     lda enState
-    and #$0F
+    and #EN_BOSS_MANHANDLA_HEAD_MASK
 .loop_bitcount
     lsr
     bcc .skip_count
@@ -266,16 +285,17 @@ En_BossManhandla: SUBROUTINE
     sta enManhandlaTimer
 
     lda enState,x
-    and #~EN_BOSS_MANHANDLA_END_BOUNCE
+    and #~#EN_BOSS_MANHANDLA_END_BOUNCE
     sta enState,x
 
     ldx enNum
     jsr EnMoveDir
 .skipMove
-    dec Temp3
+    dec enManhandlaLoopTemp
     bpl .movement_loop
     rts
 
+; Y = side hit, as an EN_DIR_*
 En_BossManhandlaUpdateHp: SUBROUTINE
     lda enHp,y
     clc
@@ -292,10 +312,10 @@ En_BossManhandla_Speed:
     .byte #$80-1, #$60-1, #$40-1, #$20-1
 
 En_BossManhandla_Masks:
-    .byte #~EN_BLOCKED_DIR_L
-    .byte #~EN_BLOCKED_DIR_R
-    .byte #~EN_BLOCKED_DIR_U
-    .byte #~EN_BLOCKED_DIR_D
+    .byte #~#EN_BOSS_MANHANDLA_HEAD_L
+    .byte #~#EN_BOSS_MANHANDLA_HEAD_R
+    .byte #~#EN_BOSS_MANHANDLA_HEAD_U
+    .byte #~#EN_BOSS_MANHANDLA_HEAD_D
 
 En_BossManhandla_BoardL:
     .byte #EnBoardXL + 4, #EnBoardXL + 12, #EnBoardXL + 4, #EnBoardXL + 12

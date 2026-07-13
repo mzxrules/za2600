@@ -46,8 +46,8 @@ Pause_PlotMap: SUBROUTINE
     lda rWorldRoomFlags,y
     and #WRF_SV_OPEN_N
     bne .path_n_true
-    lda WORLD_T_PF1L,y
-    and #%00000110
+    lda W_DATA_PF1L,y
+    and #%0110
     bne .path_n_false
 .path_n_true
     sec
@@ -58,10 +58,10 @@ Pause_PlotMap: SUBROUTINE
     lda rWorldRoomFlags,y
     and #WRF_SV_OPEN_S
     bne .path_s_true
-    lda WORLD_T_PF1L,y
+    lda W_DATA_PF1L,y
     and #%1000
     bne .path_s_false
-    lda WORLD_T_PF2,y
+    lda W_DATA_PF2,y
     and #%0100
     bne .path_s_false
 .path_s_true
@@ -73,10 +73,10 @@ Pause_PlotMap: SUBROUTINE
     lda rWorldRoomFlags,y
     and #WRF_SV_OPEN_E
     bne .path_e_true
-    lda WORLD_T_PF2,y
+    lda W_DATA_PF2,y
     and #%1000
     bne .path_e_false
-    lda WORLD_T_PF1R,y
+    lda W_DATA_PF1R,y
     and #%0010
     bne .path_e_false
 .path_e_true
@@ -88,7 +88,7 @@ Pause_PlotMap: SUBROUTINE
     lda rWorldRoomFlags,y
     and #WRF_SV_OPEN_W
     bne .path_w_true
-    lda WORLD_T_PF1R,y
+    lda W_DATA_PF1R,y
     and #%1100
     bne .path_w_false
 .path_w_true

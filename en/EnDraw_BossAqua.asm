@@ -3,8 +3,6 @@
 ;==============================================================================
 
 EnDraw_BossAqua: SUBROUTINE
-    lda en0X
-    sta enX
     sec
     lda en0Y
     sbc #18-8
@@ -12,16 +10,18 @@ EnDraw_BossAqua: SUBROUTINE
 
     lda Frame
     and #1
-    tax
-    beq .skipSprShift
-    lda enX
-    adc #8-1
-    sta enX
-.skipSprShift
-    txa
+    tax ; For EnDraw_SmallMissile
     ora enState
-    and #3
+    and #EN_BOSS_AQUA_ANIM_MASK
     tay
+    ror ; set carry to frame
+
+    lda en0X
+    bcc .skipSprShift ; c clear
+    adc #8-1 ; c should clear
+.skipSprShift
+    ; assume c clear
+    sta enX
 
     lda BossAqua_SprL,y
     sta enSpr+1

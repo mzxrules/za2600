@@ -159,7 +159,7 @@ GiRupee5: SUBROUTINE
     lda #3
     bne AddRupees
 
-; Assume returns not zero
+; External routine assumes that zero flag is not set on return
 AddRupees: SUBROUTINE
     sed
     clc
@@ -193,6 +193,7 @@ GiSword3:
     rts
 
 GiRingRed:
+    ; Force obtain the blue ring as well.
     lda #[ITEMF_RING_RED | ITEMF_RING_BLUE]
     bmi .cGiRedRing ; JMP
 GiWand:
@@ -271,37 +272,30 @@ GiHeart:
     rts
 
 GiMap: SUBROUTINE
+    ldx #1 ; #ITEMF_MAP_1
+    bne .setMapOrCompass ; jmp
+GiCompass:
+    ldx #2 ; #ITEMF_COMPASS_1
+.setMapOrCompass
     lda worldId
+    bmi GiError ; MAP or COMPASS on overworld
     sec
     sbc #LV_MIN
     lsr
-    beq .setMap1
+    beq .setLv1Item
     tay
     lda Bit8-1,y
-    ora itemMaps
-    sta itemMaps
+    ora itemMaps-1,x
+    sta itemMaps-1,x
     rts
-.setMap1
-    lda #ITEMF_MAP_1
-    ora ITEMV_MAP_1
-    sta ITEMV_MAP_1
+.setLv1Item
+    txa
+    ora itemFlags ; #ITEMV_MAP_1 #ITEMV_COMPASS_1
+    sta itemFlags
     rts
-GiCompass: SUBROUTINE
-    lda worldId
-    sec
-    sbc #LV_MIN
-    lsr
-    beq .setCompass1
-    tay
-    lda Bit8-1,y
-    ora itemCompass
-    sta itemCompass
-    rts
-.setCompass1
-    lda #ITEMF_COMPASS_1
-    ora ITEMV_COMPASS_1
-    sta ITEMV_COMPASS_1
-    rts
+
+GiError: SUBROUTINE
+    jmp GiError
 
 ;==============================================================================
 ; NpcShop_UpdateRupees
@@ -381,18 +375,19 @@ NpcShop_DecRupees: SUBROUTINE
 .rts
     rts
 
+; X returns selected item index
 En_NpcShopGetSelection: SUBROUTINE
     ldx #-1
     bit CXPPMM
     bpl .rts
-    ldx #0 ; selected item index
+    inx ; #0
     lda plX
     cmp #$30
     bmi .itemSelected
-    inx
+    inx ; #1
     cmp #$50
     bmi .itemSelected
-    inx
+    inx ; #2
 .itemSelected
 .rts
     rts

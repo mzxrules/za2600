@@ -23,9 +23,9 @@ set "$w5en" "$lvlen"
 loop start
 set "$" to "$Rs&loopcount&"
 set "ui_rs_cavesprite" 0
-if "$" === "Rs_BAD_HIDDEN_CAVE" "#ui_rs_cavesprite_0"
-if "$" === "Rs_BAD_CAVE" "#ui_rs_cavesprite_0"
-if "$" === "Rs_BlockPathStairs" "#ui_rs_cavesprite_0"
+if "$" === "Rs_BadHiddenCave" "#ui_rs_cavesprite_0"
+if "$" === "Rs_BadCave" "#ui_rs_cavesprite_0"
+if "$" === "Rs_StairsBlockPath" "#ui_rs_cavesprite_0"
 if "$" === "Rs_EntCaveWallLeft" "#ui_rs_cavesprite_1"
 if "$" === "Rs_EntCaveWallLeftBlocked" "#ui_rs_cavesprite_1"
 if "$" === "Rs_EntCaveWallCenter" "#ui_rs_cavesprite_2"
@@ -414,15 +414,17 @@ if "$" === "Rs_Item" "#write_ex_Rs_Item"
 if "$" === "Rs_ShoreItem" "#write_ex_Rs_Item"
 if "$" === "Rs_Npc" "#write_ex_Npc_Mesg"
 if "$" === "Rs_NpcMonster" "#write_ex_Npc_Mesg"
-if "$" === "Rs_BlockLeftStairs" "#write_ex_Sw_Type"
-if "$" === "Rs_BlockDiamondStairs" "#write_ex_Sw_Type"
-if "$" === "Rs_BlockSpiralStairs" "#write_ex_Sw_Type"
+if "$" === "Rs_StairsBlock_P402C" "#write_ex_Sw_Type"
+if "$" === "Rs_StairsBlock_P1C2C" "#write_ex_Sw_Type"
+if "$" === "Rs_StairsBlock_P403C" "#write_ex_Sw_Type"
+if "$" === "Rs_StairsBlockSpiral" "#write_ex_Sw_Type"
+if "$" === "Rs_StairsBlockSpiralKey" "#write_ex_Sw_Type"
 if "$" === "Rs_StairsEast" "#write_ex_Sw_Type"
 if "$" === "Rs_StairsEastCenterKey" "#write_ex_Sw_Type"
-if "$" === "Rs_BAD_HIDDEN_CAVE" "#write_ex_Cv_Type"
-if "$" === "Rs_BAD_CAVE" "#write_ex_Cv_Type"
-if "$" === "Rs_BlockPathStairs" "#write_ex_Cv_Type"
-if "$" === "Rs_BlockArrowStairs" "#write_ex_Cv_Type"
+if "$" === "Rs_BadHiddenCave" "#write_ex_Cv_Type"
+if "$" === "Rs_BadCave" "#write_ex_Cv_Type"
+if "$" === "Rs_StairsBlockPath" "#write_ex_Cv_Type"
+if "$" === "Rs_StairsBlockArrow" "#write_ex_Cv_Type"
 if "$" === "Rs_EntCaveWallLeft" "#write_ex_Cv_Type"
 if "$" === "Rs_EntCaveWallLeftBlocked" "#write_ex_Cv_Type"
 if "$" === "Rs_EntCaveWallCenter" "#write_ex_Cv_Type"
@@ -470,6 +472,7 @@ goto "#return"
 : "#write_ex_Sw_Type"
 set "exjump" 1
 set "ex" -1
+if "l" == "d2" "write_ex_Sw_Type_Sw_NoStairs"
 : "write_ex_Sw_Type_l"
 inc "ex" 1
 if "zz&d2&" != "('&$Sw('ex')&')" "write_ex_Sw_Type_c"
@@ -479,6 +482,10 @@ goto "#return"
 : "write_ex_Sw_Type_c"
 if "ex" < "SwCount" "write_ex_Sw_Type_l"
 set "exjump" 0
+goto "#return"
+: "write_ex_Sw_Type_Sw_NoStairs"
+set "$" "Sw_NoStairs"
+set "$" "fwrite"
 goto "#return"
 
 : "#write_ex_Cv_Type"
@@ -517,16 +524,27 @@ goto "#return"
 set "world/w&loopcount&rsex.txt" to "fread_open"
 set "l" 0
 : "load_rsex_loop"
+set "exjump" 0
 set "$" to "fread"
 goto "#load_rsex_formatcheck"
 goto "#load_rsex_rscheck"
 set "$w&loopcount&rs.&l&" ('&$&')
 set "$" to "fread"
 goto "#load_rsex_formatcheck"
-set "$w&loopcount&ex.&l&" ('&$&')
+if "$" === "Sw_NoStairs" then "#load_rsex_ex_Sw_NoStairs"
+if "exjump" == 0 then "#load_rsex_ex_default"
 inc "l" 1
 if "l" < 128 "load_rsex_loop"
 set "" to "fread_open"
+goto "#return"
+
+: "#load_rsex_ex_Sw_NoStairs"
+set "$w&loopcount&ex.&l&" ('l')
+set "exjump" to 1
+goto #return
+
+: "#load_rsex_ex_default"
+set "$w&loopcount&ex.&l&" ('&$&')
 goto "#return"
 
 : "#load_rsex_formatcheck"

@@ -3,12 +3,9 @@
 ;==============================================================================
 
 EnDraw_Gel: SUBROUTINE
-    lda #0
-    sta m1X
-    sta enX
-
     ldy #CI_EN_BLACK
     jsr EnDraw_PosAndStunColor
+    jsr EnDraw_Gel2
     lda Frame
 
     lda #>SprE13
@@ -16,19 +13,17 @@ EnDraw_Gel: SUBROUTINE
     lda #<SprE13
     sta enSpr
 
+    ldy #$80 ; draw off-screen
     lda enHp,x
     ror
-    tay
     bcs .test_draw_second
-    lda #$80
-    sta enY
+    sty enY
 
 .test_draw_second
-    tya
     ror
-    bcc .apply_shake
+    bcs .apply_shake
+    sty m1Y
 
-    jsr EnDraw_Gel2
 .apply_shake
     ldy enGelAnim,x
     tya

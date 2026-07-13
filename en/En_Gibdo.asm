@@ -2,11 +2,14 @@
 ; mzxrules 2024
 ;==============================================================================
 
+; enState flags
+EN_GIBDO_INIT   = #$80
+
 En_Gibdo: SUBROUTINE
     lda enState,x
-    rol
-    bcs .main
-    lda #$80
+    bmi .main
+
+    lda #EN_GIBDO_INIT
     sta enState,x
     lda #6-1
     sta enHp,x

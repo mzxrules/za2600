@@ -6,13 +6,13 @@ En_ItemGet: SUBROUTINE
     lda cdItemType,x
     cmp #GI_TRIFORCE
     beq .triforce
-; Wait for sequence to complete
+; Wait for MS_PLAY_GI to finish playing
     lda SeqFlags
     and #$0F
     cmp #[#MS_PLAY_GI & $0F]
     beq .rts
 
-; MS_PLAY_GI is over, resume play
+; MS_PLAY_GI is over, resume the game
     lda plState2
     and #~#PS_HOLD_ITEM
     sta plState2

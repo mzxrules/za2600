@@ -1,9 +1,18 @@
 ;==============================================================================
 ; mzxrules 2023
 ;==============================================================================
-DISPLACE = 16
-EN_KEESE_END_BOUNCE = $01
+
+; enState flags
 EN_KEESE_INIT = $80
+EN_KEESE_END_BOUNCE = $01
+
+; enHp is treated as a bitflag
+; xxxx_xxx1 = Keese 1 (left)
+; xxxx_xx1x = Keese 2 (middle)
+; xxxx_x1xx = Keese 3 (right)
+
+EN_KEESE_DISPLACE = 16
+
 
 En_VireKeese: SUBROUTINE
     lda enKeeseThink,x
@@ -14,7 +23,7 @@ En_VireKeese: SUBROUTINE
     sta enStun,x
     lda #EN_KEESE
     sta enType,x
-    lda #3
+    lda #%11
     sta enHp,x
     lda en0X,x
     sec
@@ -40,7 +49,7 @@ En_Keese: SUBROUTINE
     bcs .main
     lda #EN_KEESE_INIT
     sta enState,x
-    lda #7
+    lda #%111
     sta enHp,x
 
     jsr Random
@@ -69,7 +78,7 @@ En_Keese: SUBROUTINE
     sta enKeeseTemp
 .test_010
     lda Hb_bb_x
-    adc #DISPLACE
+    adc #EN_KEESE_DISPLACE
     sta Hb_bb_x
     ror enKeeseHpTemp
     bcc .test_100
@@ -81,7 +90,7 @@ En_Keese: SUBROUTINE
     sta enKeeseTemp
 .test_100
     lda Hb_bb_x
-    adc #DISPLACE
+    adc #EN_KEESE_DISPLACE
     sta Hb_bb_x
     ror enKeeseHpTemp
     bcc .end_checkhit
@@ -102,26 +111,29 @@ En_Keese: SUBROUTINE
     and enKeeseTemp
     cmp enHp,x
     beq .endCheckDamaged
+; A keese was killed, play sfx
     ldy #SFX_EN_DAMAGE
     sty SfxFlags
+; If the leftmost keese is dead, reposition so that either it isn't, or all
+; keese are dead
     tay ; 3 bits
     clc
     ror
     bcs .setHp
     tay ; 2 bits
-    lda #DISPLACE
+    lda #EN_KEESE_DISPLACE
     adc en0X,x
     sta en0X,x
     tya
     ror
     bcs .setHp
     tay
-    lda #DISPLACE
+    lda #EN_KEESE_DISPLACE
     adc en0X,x
     sta en0X,x
 .setHp
     sty enHp,x
-    lda enHp,x
+    cpy #0
     bne .endCheckDamaged
     jmp EnSys_KillEnemyA
 .endCheckDamaged
@@ -162,7 +174,6 @@ En_Keese: SUBROUTINE
     sta enKeeseThink,x
     bmi .endThink ; jmp
 
-
 .bounce
     jsr EnMove_Ord_SetSeekCenter
 .endThink
@@ -174,7 +185,6 @@ En_Keese: SUBROUTINE
     rts
 
 .move
-
     lda enDir,x
     and #7
     tay

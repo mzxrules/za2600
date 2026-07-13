@@ -1,6 +1,8 @@
 ;==============================================================================
 ; mzxrules 2024
 ;==============================================================================
+
+; enState flags
 EN_ARMOS_STATE_UNFROZEN = #$80
 EN_ARMOS_STATE_DOUBLE   = #$02 ; used to draw second armos and stores if alive
 EN_ARMOS_STATE_SINGLE   = #$01 ; used to store if base armos is alive

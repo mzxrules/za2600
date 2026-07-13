@@ -1,11 +1,17 @@
 ;==============================================================================
 ; mzxrules 2023
 ;==============================================================================
+
+; enState flags
+EN_GREAT_FAIRY_INIT = #$80
+EN_GREAT_FAIRY_HEAL = #$40
+
 EN_GREAT_FAIRY_DIE = -60
+
 En_GreatFairy: SUBROUTINE
     bit enState
     bmi .run
-    lda #$80
+    lda #EN_GREAT_FAIRY_INIT
     sta enState
     lda #EN_GREAT_FAIRY_DIE
     sta enGFairyDie
@@ -27,16 +33,15 @@ En_GreatFairy: SUBROUTINE
     sta enY
 
 ; Heal check
-
     bit enState
-    bvs .heal_event_triggered
+    bvs .heal_event_triggered ; #EN_GREAT_FAIRY_HEAL
 
     ldy plY
     cpy #$1C
     bne .rts
 
     lda enState
-    ora #$40
+    ora #EN_GREAT_FAIRY_HEAL
     sta enState
 
     lda plState
@@ -54,7 +59,7 @@ En_GreatFairy: SUBROUTINE
     bne .continue_healing
 .finish_healing
     lda plState
-    and #~PS_LOCK_ALL
+    and #~#PS_LOCK_ALL
     sta plState
 
 ; update death timer

@@ -1,12 +1,14 @@
 ;==============================================================================
 ; mzxrules 2023
 ;==============================================================================
+
+; enState flags
 EN_APPEAR_TRANSFORM = $01
 
 En_Appear: SUBROUTINE
     lda enState,x
     ror
-    bcs .transform
+    bcs .transform ; EN_APPEAR_TRANSFORM
     lda #$80
     sta en0Y,x
 .skipInit

@@ -1,12 +1,15 @@
 ;==============================================================================
 ; mzxrules 2024
 ;==============================================================================
-EN_ITEM_DRAW            = #$80
-EN_ITEM_INIT            = #$40
-EN_ITEM_TYPE_MASK       = #$01
+
+; enState flags
+EN_ITEM_INIT            = #$80
+EN_ITEM_TYPE_MASK       = #$40
 EN_ITEM_TYPE_RNG        = #$00
-EN_ITEM_TYPE_PERMANENT  = #$01
+EN_ITEM_TYPE_PERMANENT  = #$40 ; Maps to NPC_HIGH_PRIORITY
 EN_ITEM_SET_EXPOS       = #$02
+EN_ITEM_DRAW            = #$01
+
 EN_ITEM_APPEAR_TIME     =  -75 ; * 4 frames
 
 EnItem: SUBROUTINE
@@ -67,7 +70,7 @@ EnItem: SUBROUTINE
     bpl .endCollisionCheck ; Player hasn't collided with Entity
 
     lda enState,x
-    and #~[#GI_EVENT_RESERVED | #EN_ITEM_DRAW]
+    and #[#EN_ITEM_INIT | #EN_ITEM_TYPE_PERMANENT]
     cmp #EN_ITEM_INIT | #EN_ITEM_TYPE_PERMANENT
     beq .collide_perm_drop
 

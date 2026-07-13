@@ -1,7 +1,6 @@
 wait 1
 
-: "q"
-set "CHAR" to "('SS_ITEM')"
+set "CHAR" to "SS_ITEM"
 loop start
 if "loopcount" == 30 "spr_item_rock"
 inc "$" by "SprItem&loopcount&:\n"
@@ -17,7 +16,7 @@ loop for 31
 set "$sht" to "spr/spr_item.asm"
 goto "#dumpsht"
 
-set "CHAR" to "('SS_N0L')"
+set "CHAR" to "SS_N0L"
 loop start
 inc "$" by "SprN&loopcount&_L:\n"
 set "sp&sp&" to 8
@@ -28,7 +27,7 @@ loop for 15
 set "$sht" to "spr/spr_num_l.asm"
 goto "#dumpsht"
 
-set "CHAR" to "('SS_N0R')"
+set "CHAR" to "SS_N0R"
 loop start
 inc "$" by "SprN&loopcount&_R:\n"
 set "sp&sp&" to 8
@@ -39,7 +38,7 @@ loop for 15
 set "$sht" to "spr/spr_num_r.asm"
 goto "#dumpsht"
 
-set "CHAR" to "('SS_MAP')"
+set "CHAR" to "SS_MAP"
 loop start
 inc "$" by "SprMap&loopcount&:\n"
 set "sp&sp&" to 8
@@ -50,8 +49,8 @@ loop for 19
 set "$sht" to "spr/spr_map.asm"
 goto "#dumpsht"
 
-
-set "CHAR" to "('SS_PL')"
+. "Player Sprites"
+set "CHAR" to "SS_PL"
 loop start
 inc "$" by "SprP&loopcount&:\n"
 set "sp&sp&" to 8
@@ -62,6 +61,7 @@ loop for 7
 set "$sht" to "spr/spr_pl.asm"
 goto "#dumpsht"
 
+. "NPC Sprites"
 loop start
 inc "$" by "SprS&loopcount&:\n"
 set "sp&sp&" to 8
@@ -72,8 +72,8 @@ loop for 2
 set "$sht" to "spr/spr_sh.asm"
 goto "#dumpsht"
 
-. "Enemy Sprites"
-set "CHAR" to "('SS_EN')"
+. "Enemy Sprites (Old)"
+set "CHAR" to "SS_EN"
 loop start
 inc "$" by "SprE&loopcount&:\n"
 set "sp&sp&" to 8
@@ -84,7 +84,8 @@ loop for 31
 set "$sht" to "spr/spr_en.asm"
 goto "#dumpsht"
 
-set "CHAR" to "('SS_EN0')"
+. "Enemy Sprites (Overworld)"
+set "CHAR" to "SS_EN0"
 loop start
 inc "$" by "SprE&loopcount&:\n"
 set "sp&sp&" to 8
@@ -95,7 +96,8 @@ loop for 31
 set "$sht" to "spr/spr_en0.asm"
 goto "#dumpsht"
 
-set "CHAR" to "('SS_EN1')"
+. "Enemy Sprites (Dungeons)"
+set "CHAR" to "SS_EN1"
 loop start
 inc "$" by "SprE&loopcount&:\n"
 set "sp&sp&" to 8
@@ -106,7 +108,8 @@ loop for 31
 set "$sht" to "spr/spr_en1.asm"
 goto "#dumpsht"
 
-set "CHAR" to "('SS_TRIPOW')"
+. "Triforce of Power"
+set "CHAR" to "SS_TRIPOW"
 inc "$" by "SprTriPowDust:\n"
 set "yl_" to 8
 set "sp&sp&" to 13
@@ -132,7 +135,7 @@ set "$sht" to "spr/spr_nocontroller.asm"
 goto "#dumpsht"
 
 . "Demo Title"
-set "CHAR" to "(256*14+22+32)"
+set "CHAR" to "SS_DEMO_TITLE"
 loop start
 inc "$" by "SprTitleDemo&loopcount&:\n"
 set "sp&sp&" to 14
@@ -144,7 +147,7 @@ set "$sht" to "spr/spr_titledemo.asm"
 goto "#dumpsht"
 
 . "Gohma Boss"
-set "CHAR" to "(96)"
+set "CHAR" to "SS_BOSS_GOHMA"
 loop start
 inc "$" by "SprGohma&loopcount&:\n"
 set "sp&sp&" to 9
@@ -174,7 +177,7 @@ goto "#dumpsht"
 
 
 . "Don Boss"
-set "CHAR" to "(12*256 + 8)"
+set "CHAR" to "SS_BOSS_DON"
 
 . "12 byte chars
 loop start
@@ -190,7 +193,7 @@ set "$sht" to "spr/spr_don.asm"
 goto "#dumpsht"
 
 . "Ganon Boss"
-set "CHAR" to "(11*256 + 8)"
+set "CHAR" to "SS_BOSS_GANON"
 
 . "32 byte chars"
 loop start

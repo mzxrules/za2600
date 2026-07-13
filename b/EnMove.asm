@@ -386,7 +386,7 @@ EnMove_Recoil: SUBROUTINE
     bcc .doThings
 .end_recoil
     lda enState,x
-    and #~EN_ENEMY_MOVE_RECOIL
+    and #~#EN_ENEMY_MOVE_RECOIL
     sta enState,x
 .rts
     rts

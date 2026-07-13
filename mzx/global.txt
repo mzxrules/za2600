@@ -6,7 +6,9 @@ set "fwrite_delimiter" to 10
 set "SS_MAP" (12)
 set "SS_N0L" (256*13)
 set "SS_N0R" (256*13+16)
-set "SS_BOSS" (96)
+set "SS_BOSS_GOHMA" (96)
+set "SS_BOSS_DON" "(12*256 + 8)"
+set "SS_BOSS_GANON" "(11*256 + 8)"
 set "SS_PL" (160)
 set "SS_EN" (192)
 set "SS_EN0" (256*13+32)
@@ -16,6 +18,7 @@ set "SS_ROOM" (256)
 set "SS_ITEM" (224)
 set "SS_UI" (256*3)
 set "SS_UI_ITEM" (256*14+255)
+set "SS_DEMO_TITLE" "(256*14+22+32)"
 
 set "SPR_PF1" (256*2)
 set "SPR_PF2" (256*2+128)
@@ -30,7 +33,7 @@ set "$x2_&loopcount&.0" to "('local2')"
 set "local2" "('loopcount'%16)"
 goto "#hex"
 set "$x2_&loopcount&.1" to "('local2')"
-set "hx2_&$x2_('loopcount')" to "loopcount"
+set "hx2_&$x2_('loopcount')&" to "loopcount"
 if "loopcount" >= 16 then "cont_hex_precompute"
 set "$x1_&loopcount&.0" to "('local2')"
 : "cont_hex_precompute"

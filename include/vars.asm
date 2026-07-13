@@ -134,12 +134,12 @@ itemKeys    ds 1 ; Sign bit = Master Key
 itemBombs   ds 1 ; 1100_0000 = bomb capacity
 itemTri     ds 1
 itemMaps    ds 1 ; Level 2-9
-itemCompass ds 1
+itemCompass ds 1 ; Level 2-9
 itemFlags   ds 3
 ; ITEMV_name = item var
 ; ITEMF_name = item flag
-    ITEM COMPASS_1,     0,$01
-    ITEM MAP_1,         0,$02
+    ITEM MAP_1,         0,$01
+    ITEM COMPASS_1,     0,$02
     ITEM SHIELD,        0,$04
     ITEM FLUTE,         0,$08
     ITEM MEAT,          0,$10
@@ -268,18 +268,17 @@ enInputDelay ds 1
     ORG CLASS_EN_NPC
 ; enState
 NPC_INIT            = $80 ; 1xxx_xxxx Init
+NPC_HIGH_PRIORITY   = $40 ; x1xx_xxxx En_Stairs/En_Item, marks slot as priority 3
 NPC_ITEM_GOT        = $40 ; x1xx_xxxx Item Bought
-NPC_CAVE            = $20 ; xx1x_xxxx Determines roomEX and item fanfare
-;GI_EVENT_CD        = $10 ; xxx1_xxxx
-GI_EVENT_TRI        = $08 ; xxxx_1xxx Sets up collecting triforce animation
-;GI_EVENT_INIT      = $04 ; xxxx_x1xx
-GI_EVENT_RESERVED   = $3C
+GI_EVENT_RESERVED   = $0C ; xxxx_11xx GI_EVENT reserved
+NPC_CAVE            = $08 ; xxxx_1xxx Determines roomEX and item fanfare
+GI_EVENT_TRI        = $04 ; xxxx_x1xx Sets up collecting triforce animation
 NPC_SPR_MAN     = 0   ; xxxx_xx11 Sprite
 NPC_SPR_WOMAN   = 1
 NPC_SPR_SHOP    = 2
 NPC_SPR_MONSTER = 3
 shopPrice   ds 3
-shopRoom    ds 1
+shopRoom    ds 1 ; main room id, for assigning flags
 npcTimer    ds 1 ; xxxx_xx11 Draw if 0
 CLASS_NPC_SHOP_COMMON
 shopItem    ds 3
@@ -293,18 +292,15 @@ NpcRupeeDelta     = Temp3
 
 ; == En_ItemGet
 ; == En_Item
+; == En_Stairs
     ORG CLASS_EN_NPC
 ; enState
-CD_UPDATE_B     = $80 ; 1xxx_xxxx
-CD_UPDATE_A     = $40 ; x1xx_xxxx
                       ; xx11_11xx GI_EVENT reserved
-CD_LAST_UPDATE  = $01 ; Stores last update's active entity
 cdItemType      ds 2
 cdItemTimer     ds 2
 cdItemExPos     ds 2
     EN_SIZE ITEM
 
-; == En_Stairs
 cdStairType ds 2
 cdStairPos  ds 2
     EN_SIZE STAIRS
@@ -447,16 +443,6 @@ enDonTemp           = Temp0
 
 ; == Gohma
     ORG CLASS_EN_BOSS_SHOOT
-; enState
-                        ; 1xxx_xxxx = init
-GOHMA_MOVE_R    = $40   ; 0 move left, 1 move right
-GOHMA_MOVE_U    = $20
-GOHMA_FIRE      = $10
-                        ; xxxx_x111 = animation state
-                        ; xxxx_1xxx = RESERVED
-GOHMA_ANIM_0    = $00
-GOHMA_ANIM_1    = $02
-GOHMA_ANIM_2    = $04
 enGohmaTimer    ds 1
 enGohmaStep     ds 1
 enGohmaCiColor  ds 1
@@ -486,6 +472,7 @@ enManhandlaSpdFrac  ds 1
 enManhandlaHitFlags ds 1
 enManhandlaStun     ds 1
 enManhandlaInvince  ds 1
+enManhandlaLoopTemp = Temp3 ; Movement loop
     EN_SIZE BOSS_MANHANDLA
 
 ; == Ganon
@@ -711,18 +698,18 @@ Halt_TaskTemp   ds 1 ; Set to $FF to delay task execution
 Halt_Temp0      ds 1
 
 ; ****************************************
-; * Level Data ROM Banks                 *
+; * World Data ROM Banks                 *
 ; ****************************************
 
     ORG $F400
-WORLD_T_PF1L    ds 128
-WORLD_T_PF1R    ds 128
-WORLD_T_PF2     ds 128
-WORLD_WA        ds 128 ; Extended wall properties
-WORLD_COLOR     ds 128
-WORLD_RS        ds 128 ; Room Script
-WORLD_EX        ds 128 ; Extra Data (Exits, Items)
-WORLD_EN        ds 128 ; Enemy Encounter
+W_DATA_PF1L     ds 128
+W_DATA_PF1R     ds 128
+W_DATA_PF2      ds 128
+W_DATA_WA       ds 128 ; Extended wall properties
+W_DATA_COLOR    ds 128
+W_DATA_RS       ds 128 ; Room Script
+W_DATA_EX       ds 128 ; Extra Data (Exits, Items)
+W_DATA_EN       ds 128 ; Enemy Encounter
 
 ; ****************************************
 ; * Extended RAM 0-2 - World Data        *

@@ -1,9 +1,12 @@
 ;==============================================================================
 ; mzxrules 2024
 ;==============================================================================
-EN_GORIYA_TYPE_RED  = $0
-EN_GORIYA_TYPE_BLUE = $2
-EN_GORIYA_FIRING    = $1
+
+; enState flags
+EN_GORIYA_TYPE_MASK = #$02
+EN_GORIYA_TYPE_RED  = #$00
+EN_GORIYA_TYPE_BLUE = #$02
+EN_GORIYA_FIRING    = #$01
 
 EN_GORIYA_RANG_TIME = $18 ; affects maximum distance thrown.
 

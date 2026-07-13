@@ -4,10 +4,10 @@ from dataclasses import dataclass, field
 from asmgen import ToAsm, ToAsmD, ToAsmLabel
 
 MAN_N = 0 # null
-MAN_L = 1
-MAN_R = 2
-MAN_U = 4
-MAN_D = 8
+MAN_L = 1 # EN_BOSS_MANHANDLA_HEAD_L
+MAN_R = 2 # EN_BOSS_MANHANDLA_HEAD_R
+MAN_U = 4 # EN_BOSS_MANHANDLA_HEAD_U
+MAN_D = 8 # EN_BOSS_MANHANDLA_HEAD_D
 
 @dataclass
 class LSpr:

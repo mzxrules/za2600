@@ -10,7 +10,7 @@
 04>zz0
 05>Rs_Item
 05>GiFlute
-06>Rs_BlockDiamondStairs
+06>Rs_StairsBlock_P403C
 06>Sw_64
 07>Rs_None
 07>zz0
@@ -34,8 +34,8 @@
 10>zz0
 11>Rs_Item
 11>GiRupee5
-12>Rs_BlockCenter
-12>zz0
+12>Rs_StairsBlock_P402C
+12>Sw_NoStairs
 13>Rs_Item
 13>GiHeart
 14>Rs_Item
@@ -66,7 +66,7 @@
 20>zz0
 21>Rs_Item
 21>GiMap
-22>Rs_BlockDiamondStairs
+22>Rs_StairsBlock_P403C
 22>Sw_GiBow
 23>Rs_ItemKey
 23>zz184
@@ -110,8 +110,8 @@
 36>GiTriforce
 37>Rs_Item
 37>GiCompass
-38>Rs_BlockCenter
-38>zz0
+38>Rs_StairsBlock_P402C
+38>Sw_NoStairs
 39>Rs_None
 39>zz0
 3A>Rs_Stairs
@@ -130,8 +130,8 @@
 40>GiKey
 41>Rs_Npc
 41>MesgEastmostPeninsula
-42>Rs_BlockCenter
-42>zz0
+42>Rs_StairsBlock_P402C
+42>Sw_NoStairs
 43>Rs_Item
 43>GiMap
 44>Rs_None
@@ -182,8 +182,8 @@
 5A>GiCompass
 5B>Rs_Item
 5B>GiBomb
-5C>Rs_BlockCenter
-5C>zz0
+5C>Rs_StairsBlock_P402C
+5C>Sw_NoStairs
 5D>Rs_Item
 5D>GiRupee5
 5E>Rs_None
@@ -198,7 +198,7 @@
 62>GiCompass
 63>Rs_None
 63>zz0
-64>Rs_BlockDiamondStairs
+64>Rs_StairsBlock_P403C
 64>Sw_06
 65>Rs_None
 65>zz0

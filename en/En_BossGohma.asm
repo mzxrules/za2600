@@ -2,14 +2,27 @@
 ; mzxrules 2022
 ;==============================================================================
 
+; enState flags
+EN_BOSS_GOHMA_INIT          = #$80
+EN_BOSS_GOHMA_MOVE_R        = #$40 ; 0 move left, 1 move right
+EN_BOSS_GOHMA_MOVE_U        = #$20 ; 0 move down, 1 move up
+EN_BOSS_GOHMA_FIRE          = #$10
+EN_BOSS_GOHMA_ANIM_MASK     = #$06
+EN_BOSS_GOHMA_ANIM_0        = #0
+EN_BOSS_GOHMA_ANIM_1        = #2
+EN_BOSS_GOHMA_ANIM_2        = #4
+EN_BOSS_GOHMA_ANIM_3        = #6
+EN_BOSS_GOHMA_ANIM_MIRROR   = #$01
+
+
 En_BossGohmaBlue: SUBROUTINE
 En_BossGohma: SUBROUTINE
-    bit enState
+    bit enState ; EN_BOSS_GOHMA_INIT
     bmi .main
     lda #$40
     sta en0X
     sta en0Y
-    lda #[$80 | #GOHMA_ANIM_0]
+    lda #[#EN_BOSS_GOHMA_INIT | #EN_BOSS_GOHMA_ANIM_0]
     sta enState
 
     ldx #0
@@ -27,12 +40,14 @@ En_BossGohma: SUBROUTINE
     ora #$80
     sta enGohmaTimer
 
+    jsr En_BossGohma_MirrorSprite
     jsr En_BossGohma_SetFireTimer
     jmp En_BossGohma_SetStep
 
 .main
-; Weapon Detection
+    jsr En_BossGohma_MirrorSprite
 
+; Weapon Detection
     lda enStun
     clc
     adc #4
@@ -52,8 +67,8 @@ En_BossGohma: SUBROUTINE
     eor #PL_DIR_U
     bne .defSfx
     lda enState
-    and #7
-    eor #GOHMA_ANIM_2
+    and #EN_BOSS_GOHMA_ANIM_MASK
+    eor #EN_BOSS_GOHMA_ANIM_2 ; Eye open
     bne .defSfx
 
 ; Check X hit
@@ -102,10 +117,10 @@ En_BossGohma: SUBROUTINE
     dec enGohmaFire
     bpl .endFire
     jsr En_BossGohma_SetFireTimer
-    lda #GOHMA_FIRE
+    lda #EN_BOSS_GOHMA_FIRE
     jsr En_BossGohma_ToggleFlag
     ldx #0
-    and #GOHMA_FIRE
+    and #EN_BOSS_GOHMA_FIRE
     beq .fire0
 .fire1
     inx
@@ -157,43 +172,49 @@ En_BossGohma: SUBROUTINE
 .endStep
 
 .move_rl
-    bit enState ; #GOHMA_MOVE_R
+    bit enState ; #EN_BOSS_GOHMA_MOVE_R
     bvc .left
 .right
     inc en0X
     lda en0X
     cmp #$5C
     bne .rts
-    lda #GOHMA_MOVE_R
+    lda #EN_BOSS_GOHMA_MOVE_R
     jmp En_BossGohma_ToggleFlag
 .left
     dec en0X
     lda en0X
     cmp #$24
     bne .rts
-    lda #GOHMA_MOVE_R
+    lda #EN_BOSS_GOHMA_MOVE_R
     jmp En_BossGohma_ToggleFlag
 
 .move_du
     lda enState
-    and #GOHMA_MOVE_U
+    and #EN_BOSS_GOHMA_MOVE_U
     bne .up
 .down
     dec en0Y
     lda en0Y
     cmp #$14
     bne .rts
-    lda #GOHMA_MOVE_U
+    lda #EN_BOSS_GOHMA_MOVE_U
     jmp En_BossGohma_ToggleFlag
 .up
     inc en0Y
     lda en0Y
     cmp #$40
     bne .rts
-    lda #GOHMA_MOVE_U
+    lda #EN_BOSS_GOHMA_MOVE_U
     jsr En_BossGohma_ToggleFlag
     jmp En_BossGohma_SetStep
 
+
+En_BossGohma_MirrorSprite: ; SUBROUTINE
+    lda Frame
+    and #$F
+    bne .rts
+    lda #EN_BOSS_GOHMA_ANIM_MIRROR
 
 ; A returns enState
 En_BossGohma_ToggleFlag:  ; SUBROUTINE
@@ -215,7 +236,6 @@ En_BossGohma_SetStep: SUBROUTINE
     adc #2
     sta enGohmaStep
     rts
-
 
 En_BossGohma_CiColor
     .byte #CI_EN_YELLOW, #CI_EN_BLUE

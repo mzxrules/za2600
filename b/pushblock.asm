@@ -84,27 +84,6 @@ BlPathPushBlock: SUBROUTINE
 .rts
     rts
 
-BlPushBlockLeft: SUBROUTINE
-    ldx roomENCount
-    bne .rts
-
-    ldy #1
-.loop
-    lda rPF1RoomL+9,y
-    and #$FC
-    sta wPF1RoomL+9,y
-    dey
-    bpl .loop
-
-    ldx #$1C
-    stx blX
-    ldx #$2C
-    stx blY
-    lda #BL_PUSH_BLOCK
-    sta blType
-.rts
-    rts
-
 BlPushBlockArrow:
 BlPushBlock: SUBROUTINE
     ldx roomENCount

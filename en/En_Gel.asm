@@ -2,6 +2,31 @@
 ; mzxrules 2024
 ;==============================================================================
 
+; enState flags
+EN_GEL_INIT         = #$80
+EN_GEL_SLOWSTEP_1   = #$01
+EN_GEL_SLOWSTEP_2   = #$02
+
+; enHp is treated as a bitflag
+; xxxx_xxx1 = Gel 1 (represented by pl1 spr)
+; xxxx_xx1x = Gel 2 (represented by m1 spr)
+
+; En_ZolGel transforms into an En_Gel that processes two gel enemies.
+; It can be spawned as a standalone enemy, or by an En_Zol when the player
+; attacks it without a strong enough weapon.
+;
+; When transformed into by an En_Zol, the actor will be off-grid due to
+; weapon recoil, and must be corrected first. Additionally, a small delay
+; is added before transforming into the gel, which is configured in En_Zol
+;
+; En_ZolGel then configures its state so that the two gels start at the same
+; spot, but immediately move in opposing directions at double distance for
+; 4 steps. After, it resumes normal En_Gel behavior
+
+; En_Gel has a quirk where the movement logic continues processing on
+; dead/phantom gels. While not ideal, this is fine so long as the unwanted gel
+; is positioned inbounds.
+
 En_ZolGel: SUBROUTINE
 ; Setup initial position if offgrid
     lda #SLOT_F0_EN_MOVE
@@ -24,12 +49,15 @@ En_ZolGel: SUBROUTINE
     jmp .init_fixgrid
 
 .init_cont
+; Idle wait here as a puff of smoke until the timer ends
     lda enGelStepTimer,x
     cmp #1
     adc #0
     sta enGelStepTimer,x
     bne .rts
-    lda #-5
+
+; enGelStepTimer is 0, allowing each gel to move immediately
+    lda #-5 ; move by 4 steps x2
     sta enGelStep,x
     sta enGelStep+2,x
 
@@ -38,23 +66,24 @@ En_ZolGel: SUBROUTINE
 
     lda enStun,x
     and #3
-    ; move perpendicular to last direction
+    ; move perpendicular to the last direction travelled
     eor #2
     sta enDir,x
     eor #1
-    sta mi0Dir,x
+    sta enDir+2,x
     lda #0
     sta enStun,x
 
+    lda #%11
+    sta enHp,x
+
+.init_common
     lda en0X,x
     sta mi0X,x
     lda en0Y,x
     sta mi0Y,x
 
-    lda #3
-    sta enHp,x
-
-    lda #$80
+    lda #EN_GEL_INIT
     sta enState,x
 
     jsr Random
@@ -63,16 +92,14 @@ En_ZolGel: SUBROUTINE
 .rts
     rts
 
-En_Gel: SUBROUTINE
+En_Gel: ; SUBROUTINE
     lda enState,x
-    bmi .main
+    bmi .main ; EN_GEL_INIT
 
     lda #1
     sta enHp,x
 
-    lda #$80
-    sta enState,x
-    rts
+    bpl .init_common ; jmp
 
 .main
     lda enGelAnim,x
@@ -194,7 +221,7 @@ En_Gel: SUBROUTINE
     ora #$E0 ; -32 to -8
     sta enGelStepTimer,x
     lda enGelEnState
-    ora GelBitAltern8,x
+    ora EnGel_SlowstepFlag,x
     sta enGelEnState
 
     jsr EnMove_Card_NewDir
@@ -208,7 +235,7 @@ En_Gel: SUBROUTINE
 .move
     jsr EnMoveDir
     lda enGelEnState
-    and GelBitAltern8,x
+    and EnGel_SlowstepFlag,x
     bne .finally
     jsr EnMoveDir
 
@@ -219,5 +246,6 @@ En_Gel: SUBROUTINE
     sta enState,x
     rts
 
-GelBitAltern8:
-    .byte 1, 1, 2, 2
+EnGel_SlowstepFlag:
+    .byte #EN_GEL_SLOWSTEP_1, #EN_GEL_SLOWSTEP_1
+    .byte #EN_GEL_SLOWSTEP_2, #EN_GEL_SLOWSTEP_2

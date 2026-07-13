@@ -6,10 +6,13 @@ RoomUpdate: SUBROUTINE
     lda roomFlags
     and #~RF_EV_LOADED
     sta roomFlags
-    bpl .rts ; not #RF_EV_LOAD
+    bmi .load_room_event ; #RF_EV_LOAD
+    rts
+.load_room_event
 ; Reset flags and variables
-    ora #RF_EV_LOADED
-    and #~[RF_EV_LOAD + RF_NO_ENCLEAR + RF_EV_CLEAR + RF_PF_IGNORE + RF_PF_AXIS + RF_USED_CANDLE]
+    lda #RF_EV_LOADED ; this resets the following flags:
+    ; RF_EV_LOAD,                                   RF_NO_ENCLEAR,
+    ; RF_EV_CLEAR,  RF_PF_IGNORE,   RF_PF_AXIS,     RF_USED_CANDLE
     sta roomFlags
     lda #-$18
     sta roomTimer
@@ -22,6 +25,7 @@ RoomUpdate: SUBROUTINE
     sta miType
     sta miType+1
     sta enState
+    sta enState+1
     sta blType
     sta roomPush
     sta plItemTimer
@@ -30,8 +34,6 @@ RoomUpdate: SUBROUTINE
 
     ldy rHaltType
     jmp HALT_GAME_FC
-.rts
-    rts
 
 ;==============================================================================
 ; LoadRoom_Stairwell
@@ -93,17 +95,17 @@ LoadRoom: SUBROUTINE
 
 LoadRoom_NO_BANK_LOGIC
     sty roomId
-    lda WORLD_RS,y
+    lda W_DATA_RS,y
     sta roomRS
-    lda WORLD_EX,y
+    lda W_DATA_EX,y
     sta roomEX
-    lda WORLD_EN,y
+    lda W_DATA_EN,y
     sta roomEN
-    lda WORLD_WA,y
+    lda W_DATA_WA,y
     sta roomWA
 
     ; set fg/bg color
-    lda WORLD_COLOR,y
+    lda W_DATA_COLOR,y
     sta wRoomColorFlags
 ; RF_PF_AXIS test
     bpl .skipSetPFAxis ; #RF_WC_ROOM_BOOT
@@ -113,7 +115,7 @@ LoadRoom_NO_BANK_LOGIC
 .skipSetPFAxis
 
     ; PF1 Right
-    lda WORLD_T_PF1R,y
+    lda W_DATA_PF1R,y
     tax
     and #$F0
     sta Temp4+0
@@ -130,7 +132,7 @@ LoadRoom_NO_BANK_LOGIC
     sta roomDoors
 
     ; PF1 Left
-    lda WORLD_T_PF1L,y
+    lda W_DATA_PF1L,y
     tax
     and #$F0
     sta Temp0+0
@@ -145,7 +147,7 @@ LoadRoom_NO_BANK_LOGIC
     sta roomDoors
 
     ; PF2
-    lda WORLD_T_PF2,y
+    lda W_DATA_PF2,y
     tax
 ; Set RF_PF_IGNORE if triforce floor
     and #$F3

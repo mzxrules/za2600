@@ -2,18 +2,22 @@
 ; mzxrules 2025
 ;==============================================================================
 
-EN_BOSS_GANON_DRAW_TRI = #$40
-EN_BOSS_GANON_DRAW_BOSS4  = #$02
-EN_BOSS_GANON_SPRITE_MASK = #$01
+; enState flags
+EN_BOSS_GANON_INIT          = #$80
+EN_BOSS_GANON_DRAW_TRI      = #$40
+EN_BOSS_GANON_DRAW_BOSS4    = #$02
+EN_BOSS_GANON_SPRITE_MASK   = #$01
 
-EN_BOSS_GANON_SPRITE_STANDING   = #$00
-EN_BOSS_GANON_SPRITE_DOWNED     = #$01
-EN_BOSS_GANON_SPRITE_TRI_WISDOM = #$40
-EN_BOSS_GANON_SPRITE_TRI_POWER  = #$41
+; sprite flags
+EN_BOSS_GANON_SPRITE_INVISIBLE  = #$00 | #0 | #EN_BOSS_GANON_INIT
+EN_BOSS_GANON_SPRITE_STANDING   = #$00 | #EN_BOSS_GANON_DRAW_BOSS4 | #EN_BOSS_GANON_INIT
+EN_BOSS_GANON_SPRITE_DOWNED     = #$01 | #EN_BOSS_GANON_DRAW_BOSS4 | #EN_BOSS_GANON_INIT
+EN_BOSS_GANON_SPRITE_TRI_WISDOM = #$00 | #EN_BOSS_GANON_DRAW_TRI | #EN_BOSS_GANON_INIT
+EN_BOSS_GANON_SPRITE_TRI_POWER  = #$01 | #EN_BOSS_GANON_DRAW_TRI | #EN_BOSS_GANON_INIT
 
 En_BossGanon: SUBROUTINE
     lda enState
-    bmi .skipInit
+    bmi .skipInit ; EN_BOSS_GANON_INIT
 
     lda #EnBoardYD
     sta plY
@@ -32,7 +36,7 @@ En_BossGanon: SUBROUTINE
     lda plX
     sta en0X
 
-    lda #$80 + #EN_BOSS_GANON_DRAW_TRI
+    lda #EN_BOSS_GANON_SPRITE_TRI_WISDOM
     sta enState
 
     lda #COLOR_EN_BLACK
@@ -61,9 +65,10 @@ En_BossGanon: SUBROUTINE
     bcc .anim_step2
     beq .anim_step3
 
+; Start Main Battle
     lda #EN_BOSS_GANON_MAIN
     sta enType
-    lda #EN_BOSS_GANON_SPRITE_DOWNED
+    lda #0 ; Reset
     sta enState
 
 .anim_step0
@@ -92,7 +97,7 @@ En_BossGanon: SUBROUTINE
     ora #$C0
     adc #COLOR_EN_GANON
     sta enGanonColor
-    lda #$80 + #EN_BOSS_GANON_DRAW_BOSS4 + #EN_BOSS_GANON_SPRITE_DOWNED
+    lda #EN_BOSS_GANON_SPRITE_DOWNED
     sta enState
     rts
 .anim_step3
@@ -120,7 +125,7 @@ En_BossGanonMain: SUBROUTINE
 
     lda enState
     bmi .skipInit
-    lda #$80
+    lda #EN_BOSS_GANON_INIT
     sta enState
 
     lda #$40
@@ -183,11 +188,11 @@ En_BossGanonMain: SUBROUTINE
     sta enHp
 
     ldy #$-32
-    lda #$80 + #EN_BOSS_GANON_DRAW_BOSS4 + #EN_BOSS_GANON_SPRITE_DOWNED
+    lda #EN_BOSS_GANON_SPRITE_DOWNED
     bit enHp
     bpl .set_stun
     ldy #$-120
-    lda #$80 + #EN_BOSS_GANON_DRAW_BOSS4 + #EN_BOSS_GANON_SPRITE_STANDING
+    lda #EN_BOSS_GANON_SPRITE_STANDING
 .set_stun
     sty enGanonStun
     sta enState
@@ -215,7 +220,7 @@ En_BossGanonMain: SUBROUTINE
     sta enHp
 .skip_reset_hp
 
-    lda #$80
+    lda #EN_BOSS_GANON_SPRITE_INVISIBLE
     sta enState
 
 ; Check player hit

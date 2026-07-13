@@ -1,11 +1,22 @@
 ;==============================================================================
 ; mzxrules 2024
 ;==============================================================================
-EN_STAIRS_DEFAULT = #0
-EN_STAIRS_HIDE_IF_OBSCURED = #1
-EN_STAIRS_DISPLAY_ONLY = #2
+
+; cdStairType
+EN_STAIRS_DEFAULT           = #0
+EN_STAIRS_HIDE_IF_OBSCURED  = #1
+EN_STAIRS_DISPLAY_ONLY      = #2
+EN_STAIRS_INACTIVE          = #3
 
 EnStairs: SUBROUTINE
+; If in a dungeon, no stairs should appear on room clear if the stairs lead to
+; the same room
+    bit worldId
+    bmi .continue ; overworld
+    lda roomEX
+    cmp roomId
+    beq .rts
+.continue
     lda cdStairType,x
     cmp #EN_STAIRS_HIDE_IF_OBSCURED
     beq EnStairs_Position
@@ -53,14 +64,14 @@ EnStairs_Position: SUBROUTINE
 
 StairPosX:
     .byte #$40, #$18, #$74, #$74
-    .byte #$28
+    .byte #$28, #$40
 StairBushPosX:
 StairDungPosX:
     .byte #$40, #$34, #$40, #$58
     .byte #$64, #$64, #$6C
 StairPosY:
     .byte #$2C, #$34, #$48, #$2C
-    .byte #$28
+    .byte #$28, #$1C
 StairBushPosY:
 StairDungPosY:
     .byte #$1C, #$28, #$2C, #$20

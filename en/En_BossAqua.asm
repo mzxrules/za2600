@@ -2,14 +2,19 @@
 ; mzxrules 2024
 ;==============================================================================
 
-; Head is base position
-EN_BOSS_AQUA_FIRE_STATE = 2
+; enState flags
+EN_BOSS_AQUA_INIT           = #$80
+EN_BOSS_AQUA_ANIM_MASK      = #$03
+EN_BOSS_AQUA_FIRE_STATE     = #$02 ; Also telegraphs attack
+EN_BOSS_AQUA_ANIM_RESERVED  = #$01 ; must be zero. used to render left or right side of sprite
+
+
+; The head is the entity's base position
 
 En_BossAqua: SUBROUTINE
     lda enState
-    and #$80
-    bne .main
-    ora #$80
+    bmi .main ; #EN_BOSS_AQUA_INIT
+    ora #EN_BOSS_AQUA_INIT
     sta enState
     lda #$60
     sta en0X
@@ -117,7 +122,7 @@ En_BossAqua: SUBROUTINE
     lda #-100
     sta enAquaThink
     lda enState
-    and #~EN_BOSS_AQUA_FIRE_STATE
+    and #~#EN_BOSS_AQUA_FIRE_STATE
     sta enState
     rts
 

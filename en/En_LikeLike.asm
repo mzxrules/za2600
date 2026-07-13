@@ -1,8 +1,10 @@
 ;==============================================================================
 ; mzxrules 2021
 ;==============================================================================
-EN_LIKELIKE_LOCK = #$40
-EN_LIKELIKE_THINK = #$01
+
+; enState flags
+EN_LIKELIKE_LOCK    = #$01
+
 En_LikeLike: SUBROUTINE
     lda #EN_LIKE_LIKE_MAIN
     sta enType,x
@@ -130,9 +132,9 @@ En_LikeLikeMain: SUBROUTINE
 
 .move
     lda Frame
-    and #1
-    bne .rts
-    jsr EnMoveDir
+    ror
+    bcs .rts
+    jmp EnMoveDir
 .rts
     rts
 

@@ -1,10 +1,14 @@
 ;==============================================================================
 ; mzxrules 2024
 ;==============================================================================
-EN_BOSS_DON_ATE_BOMB = 1
-EN_BOSS_DON_ANIM_SMOKE = #<-180
-EN_BOSS_DON_ANIM_EAT_START = -120
-EN_BOSS_DON_ANIM_EAT_DETONATE = -120 + 60
+
+; enState flags
+EN_BOSS_DON_INIT        = #$80
+EN_BOSS_DON_ATE_BOMB    = #$01 | #EN_BOSS_DON_INIT
+
+EN_BOSS_DON_ANIM_SMOKE          = #<-180
+EN_BOSS_DON_ANIM_EAT_START      = -120
+EN_BOSS_DON_ANIM_EAT_DETONATE   = -120 + 60
 
 ; Boss Don states:
 ; Neutral - Walk around room
@@ -15,7 +19,7 @@ EN_BOSS_DON_ANIM_EAT_DETONATE = -120 + 60
 En_BossDon: SUBROUTINE
     lda enState,x
     bmi .main
-    lda #$80
+    lda #EN_BOSS_DON_INIT
     sta enState,x
     lda #1
     sta enHp,x
@@ -77,7 +81,7 @@ En_BossDon: SUBROUTINE
     ; kill bomb
     lda #$80
     sta plm0Y
-    lda #$80 | #EN_BOSS_DON_ATE_BOMB
+    lda #EN_BOSS_DON_ATE_BOMB
     sta enState,x
     lda #EN_BOSS_DON_ANIM_EAT_START
     sta enStun,x
@@ -144,7 +148,7 @@ En_BossDon: SUBROUTINE
 .animEat_DecHp
     cmp #$FF
     bne .end_AnimEat
-    lda #$80
+    lda #EN_BOSS_DON_INIT
     sta enState,x
     dec enHp,x
 .end_AnimEat
