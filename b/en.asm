@@ -40,11 +40,6 @@ EnSystem: SUBROUTINE
     sta roomENCount
 
 .runEncounter
-    ; toggle off enemy clear event
-    ; lda #~#RF_EV_ENCLEAR
-    ; and roomFlags
-    ; sta roomFlags
-
     ; test if the player is being positioned in the room
     lda #PS_LOCK_ALL
     bit plState
@@ -52,16 +47,23 @@ EnSystem: SUBROUTINE
 
     ; return if...
     ; There are 0 encounters left
-    ; There is 1 encounter left and enType is already slotted
+    ; There is 1 encounter left and enType is already slotted as enemy
     ldx #0
-.loop
-    cpx roomENCount
+    lda roomENCount
     beq .rts
-    lda enType,x
+    lda enType
     beq .spawn_enemy
-    inx
-    cpx #2
-    bne .loop
+
+    inx ; 1
+    cpx roomENCount
+    bne .test_slot1
+; if 1 encounter left, we have to make sure the current slot isn't an enemy
+    cmp #EN_ID_FIRST_ENEMY
+    bcs .rts
+
+.test_slot1
+    lda enType+1
+    beq .spawn_enemy
 .rts
     rts
 
@@ -99,11 +101,7 @@ EnSysRoomKill: SUBROUTINE
 ;==============================================================================
 EnSys_KillEnemyA: SUBROUTINE
     dec roomENCount
-    bne EnSysDelete
-    ; Set room clear flag
-    ; lda #RF_EV_ENCLEAR
-    ; ora roomFlags
-    ; sta roomFlags
+    jsr EnSys_UpdateKillCount
     jmp EnSysDelete
 
 ;==============================================================================
@@ -114,13 +112,13 @@ EnSys_KillEnemyA: SUBROUTINE
 ;==============================================================================
 EnSys_KillEnemyB: SUBROUTINE
     dec roomENCount
-    ; bne .tryDropItem
-    ; Set room clear flag
-    ; lda #RF_EV_ENCLEAR
-    ; ora roomFlags
-    ; sta roomFlags
+    jsr EnSys_UpdateKillCount
 .tryDropItem
-
+    cpy #10
+    bne .random_drop
+    lda #GI_BOMB
+    bpl .spawnDropItem ; jmp
+.random_drop
     jsr Random
     cmp #99 ; drop rate odds, N out of 256
     bcs EnSysDelete
@@ -128,7 +126,7 @@ EnSys_KillEnemyB: SUBROUTINE
     and #$7
     tay
     lda EnRandomDrops,y
-; Spawn RNG Item Drop
+.spawnDropItem ; Spawn RNG Item Drop
     sta cdItemType,x
     lda #EN_ITEM
     sta enType,x
@@ -170,6 +168,21 @@ EnSysCleanShift: SUBROUTINE
 .rts
     rts
 
+;==============================================================================
+; EnSys_UpdateKillCount
+;----------
+; Increments kill count. Negative kc is assumed to be zero
+; Y = KillCount
+; X = enNum of Enemy to kill, must remain untouched
+;==============================================================================
+EnSys_UpdateKillCount: SUBROUTINE
+    ldy rKillCount
+    bpl .kc_valid
+    ldy #0
+.kc_valid
+    iny
+    sty wKillCount
+    rts
 
 EnRandomDrops:
     .byte #GI_RECOVER_HEART, #GI_FAIRY, #GI_BOMB, #GI_RUPEE5

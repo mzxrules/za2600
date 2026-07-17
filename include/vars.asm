@@ -768,6 +768,8 @@ HALT_TYPE_GAME_OVER         = 9
 HALT_TYPE_GAME_START        = 10
 HALT_TYPE_PAUSE_GAME        = 11
  RW HaltTask,           ds 1
+
+ RW KillCount,          ds 1 ; Bonus drop count. Negative values are zero
 HALT_VARS_SIZE          = . - rHALT_VARS
 RW_WORLD                = .
 

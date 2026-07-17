@@ -340,6 +340,7 @@ UPDATE_PL_HEALTH: SUBROUTINE
     bpl .heal
 
 ; damage
+    sta wKillCount ; reset with negative value
     bit plStun
     bmi .rts
     tay

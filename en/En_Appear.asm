@@ -20,7 +20,7 @@ En_Appear: SUBROUTINE
     beq .instant_spawn
     cmp #EN_WALLMASTER
     beq .instant_spawn
-    cmp #EN_TEST
+    cmp #EN_ID_FAST_SPAWN
     bcs .instant_spawn
 
     lda #3

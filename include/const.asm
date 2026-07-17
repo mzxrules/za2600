@@ -134,6 +134,11 @@ MS_PLAY_RSEQ_L  = $40 | MS_PLAY_THEME_L ; Plays region local sequence
 MS_PLAY_FINAL   = $86
 MS_PLAY_TRI     = $87
 
+; Entity constants
+EN_ID_NPC_PRI2      = EN_ITEM_GET   ; Start of priority 2 entities
+EN_ID_FIRST_ENEMY   = EN_OCTOROK    ; Entities past this are treated as enemies
+EN_ID_FAST_SPAWN    = EN_TEST       ; Skips smoke appear animation
+
 ; ATAN2 Lookup Constants
 ATAN2_SIGNX     = $80
 ATAN2_SIGNY     = $40

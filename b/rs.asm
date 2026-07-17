@@ -220,7 +220,7 @@ Rs_SelectEnSlotByPri: SUBROUTINE
 ; check slot0
     lda enType
     beq .select_slot0   ; Slot0 Pri = 0
-    cmp #EN_STAIRS+1
+    cmp #EN_ID_NPC_PRI2
     bcs .slot0_is_pri2  ; Slot0 Pri = 2
 ; is EN_ITEM or EN_STAIRS
     bit enState
@@ -239,7 +239,7 @@ Rs_SelectEnSlotByPri: SUBROUTINE
 .slot0_is_pri2
     lda enType+1
     beq .select_slot1 ; Slot1 Pri = 0
-    cmp #EN_STAIRS+1
+    cmp #EN_ID_NPC_PRI2
     bcs .select_slot0 ; Slot1 Pri = 2
     bit enState+1
     bvs .select_slot0 ; Slot1 Pri = 3

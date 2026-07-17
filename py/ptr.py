@@ -55,6 +55,7 @@ Entity_Table = [
     "EnNone",          "SEG_NA", "SEG_42", "EnDraw_None",
     "EnItem",          "SEG_53", "SEG_42", "EnDraw_ItemDrop",
     "EnStairs",        "SEG_53", "SEG_42", "EnDraw_Stairs",
+# EN_ID_NPC_PRI2 = EN_ITEM_GET
     "En_ItemGet",      "SEG_44", "SEG_42", "EnDraw_ItemGet",
     "En_NpcAppear",    "SEG_48", "SEG_42", "EnDraw_Npc",
     "En_Npc",          "SEG_45", "SEG_42", "EnDraw_Npc",
@@ -69,6 +70,8 @@ Entity_Table = [
     "En_GreatFairy",   "SEG_44", "SEG_46", "EnDraw_GreatFairy",
     "En_NpcLevel",     "SEG_NA", "SEG_42", "EnDraw_NpcLevel",
 
+# Overworld Enemies
+# EN_ID_FIRST_ENEMY = EN_OCTOROK
     "En_Octorok",      "SEG_43", "SEG_42", "EnDraw_Octorok",
     "En_OctorokBlue",  "SEG_43", "SEG_42", "EnDraw_Octorok",
     "En_OctorokMain",  "SEG_43", "SEG_42", "EnDraw_Octorok",
@@ -86,6 +89,7 @@ Entity_Table = [
     "En_TektiteBlue",  "SEG_50", "SEG_42", "EnDraw_None",
     "En_TektiteMain",  "SEG_50", "SEG_42", "EnDraw_Tektite",
 
+# Dungeon Enemies
     "En_Darknut",      "SEG_43", "SEG_42", "EnDraw_Darknut",
     "En_DarknutBlue",  "SEG_43", "SEG_42", "EnDraw_Darknut",
     "En_DarknutMain",  "SEG_43", "SEG_42", "EnDraw_Darknut",
@@ -110,7 +114,8 @@ Entity_Table = [
     "En_ZolGel",       "SEG_50", "SEG_46", "EnDraw_Appear",
     "En_Gel",          "SEG_50", "SEG_42", "EnDraw_Gel",
 
-    # Enemy entities past this point will instant spawn
+# Enemy entities past this point will instant spawn
+# EN_ID_FAST_SPAWN = EN_TEST
     "En_Test",         "SEG_44", "SEG_42", "EnDraw_Darknut",
     #"En_TestMissile",  "SEG_44", "SEG_46", "EnDraw_TestMissile",
     #"En_TestColor",    "SEG_47", "SEG_42", "EnDraw_TestColor",
@@ -132,6 +137,7 @@ Entity_Table = [
     "En_BossGanonDead","SEG_49", "SEG_46", "EnDraw_BossGanon",
     #"EnBoss_Cucco",    "SEG_NA", "SEG_42", "EnDraw_None",
 
+# Special non-enemy entities
     "En_Waterfall",    "SEG_NA", "SEG_46", "EnDraw_Waterfall",
     "En_RollingRock",  "SEG_45", "SEG_46", "EnDraw_RollingRock",
     "En_Appear",       "SEG_45", "SEG_46", "EnDraw_Appear",
