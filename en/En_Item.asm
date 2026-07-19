@@ -7,8 +7,9 @@ EN_ITEM_INIT            = #$80
 EN_ITEM_TYPE_MASK       = #$40
 EN_ITEM_TYPE_RNG        = #$00
 EN_ITEM_TYPE_PERMANENT  = #$40 ; Maps to NPC_HIGH_PRIORITY
-EN_ITEM_SET_EXPOS       = #$02
-EN_ITEM_DRAW            = #$01
+
+EN_ITEM_DRAW            = #$02
+EN_ITEM_SET_EXPOS       = #$01
 
 EN_ITEM_APPEAR_TIME     =  -75 ; * 4 frames
 
@@ -28,17 +29,16 @@ EnItem: SUBROUTINE
 ; Set initialized
     lda enState,x
     ora #EN_ITEM_INIT
+; clear #EN_ITEM_SET_EXPOS flag while retrieving value in carry
+    lsr
+    php ; store carry #EN_ITEM_SET_EXPOS
+    asl
+    plp ; retrieve carry #EN_ITEM_SET_EXPOS
     sta enState,x
+    bcc .main
 
-    and #EN_ITEM_SET_EXPOS
-    beq .main
 ; Set init position
-    lda enState,x
-    and #~#EN_ITEM_SET_EXPOS
-    sta enState,x
-
     lda cdItemExPos,x
-    tay
     bne .set_ex_pos
 
 .set_center_pos
@@ -46,7 +46,7 @@ EnItem: SUBROUTINE
     sta en0X,x
     lda #$2C
     sta en0Y,x
-    bne .endCollisionCheck ; jmp
+    rts
 
 .set_ex_pos
     ; x range $0C to $74
@@ -61,7 +61,9 @@ EnItem: SUBROUTINE
     lsr
     adc #$10
     sta en0Y,x
-    bne .endCollisionCheck ; jmp
+    rts
+
+
 
 .main
     bit plState2
@@ -84,10 +86,11 @@ EnItem: SUBROUTINE
 .collide_perm_drop
     lda roomId
     bpl .collide_perm_drop_have_room ; normal room
+; in a subroom
     bit worldId
-    bmi .collide_perm_drop_have_room ; overworld
-; We're in the stairwell, grab the base room id
-    lda rSubRoomIdL
+    bpl .collide_perm_drop_stairwell ; dungeon
+;   bmi .collide_perm_drop_have_room ; overworld
+
 .collide_perm_drop_have_room
     and #$7F
     tay
@@ -95,6 +98,7 @@ EnItem: SUBROUTINE
     ora #WRF_SV_ITEM_GET
     sta wWorldRoomFlags,y
 
+.collide_perm_drop_stairwell
     lda cdItemType,x
     cmp #GI_TRIFORCE
     bne .skip_pos_player_tri
@@ -116,11 +120,12 @@ EnItem: SUBROUTINE
     jmp GiItemDel
 .endCollisionCheck
 
+; If random drop...
     lda enState,x
     and #EN_ITEM_TYPE_MASK
-    cmp #EN_ITEM_TYPE_RNG
-    bne .rts
+    bne .rts ; #EN_ITEM_TYPE_RNG
 
+; handle timer for disappearing
     lda Frame
     and #3
     bne .skip_update_timer

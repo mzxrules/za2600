@@ -463,7 +463,7 @@ En_Item (Entity)
 
     EN_ITEM_TYPE_PERMANENT
     The item is created by a RoomScript to be a permanent collectible.
-    This is done by calling Rs_SpawnPermItem.
+    This is done by calling RsSpawnPermItem.
     When touched, ItemGet or GiItemDel will be called.
 
     EN_ITEM_SET_EXPOS
@@ -475,7 +475,7 @@ En_Item (Entity)
         xxxx_1111 = x lookup index into EnItem_ExPosX
         1111_xxxx = y, such that y * 4 + $10 = position
 
-Rs_SpawnPermItem (SUBROUTINE)
+RsSpawnPermItem (SUBROUTINE)
     Overwrites an entity slot with an En_Item that gives a permanent item.
     In cases where both slots are full, the routine will replace the entity
     with the lower priority value.

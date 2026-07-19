@@ -197,14 +197,14 @@ Rs_Cave:
     jmp RETURN_WORLD
 
 ;==============================================================================
-; Rs_SelectEnSlotByPri
+; RsSelectEnSlotByPri
 ;----------
 ; Selects a slot to insert an entity into based on entity priority.
 ; It is assumed that the slot will be used for an entity that must be created.
 ; X - Returns enNum slot to overwrite
 ; Y - Untouched
 ;==============================================================================
-Rs_SelectEnSlotByPri: SUBROUTINE
+RsSelectEnSlotByPri: SUBROUTINE
 ; Priority ranges from 0 to 3, with 3 being highest/most protected.
 ; 0 - EN_NONE (slot always free)
 ; 1 - EN_ITEM when an rng drop
@@ -251,64 +251,71 @@ Rs_SelectEnSlotByPri: SUBROUTINE
     rts
 
 ;==============================================================================
-; Rs_SpawnPermItem
+; RsCheckItemAppear
+;----------
+; Checks if the requirements to spawn the room's item have been met
+; Note: roomENCount is checked outside to save cycles on critical path
+;----------
+; RoomItem      = Item to Spawn
+; RoomItemExPos = Item ExPos. See EnItem for more info
+;==============================================================================
+RsCheckItemAppear: SUBROUTINE
+    lda rRoomItem
+    beq .rts ; No Item
+
+    lda roomId
+    and #$7F
+    tax
+    lda rWorldRoomFlags,x
+    bmi .rts ; #WRF_SV_ITEM_GET
+
+    lda roomFlags
+    and #RF_EV_ITEM
+    bne .rts
+
+;==============================================================================
+; RsSpawnPermItem
 ;----------
 ; Spawns a permanently collectable item
 ;----------
-; RsSpawnItem       = Item to Spawn
-; RsSpawnItemExPos  = Item ExPos. See EnItem for more info
+; RoomItem      = Item to Spawn
+; RoomItemExPos = Item ExPos. See EnItem for more info
 ;==============================================================================
-Rs_SpawnPermItem: SUBROUTINE
-    jsr Rs_SelectEnSlotByPri
+RsSpawnPermItem: ; SUBROUTINE
+    jsr RsSelectEnSlotByPri
 
 .set_item_slot
     lda #EN_ITEM
     sta enType,x
     lda #EN_ITEM_TYPE_PERMANENT | #EN_ITEM_SET_EXPOS
     sta enState,x
+    lda #RF_EV_ITEM
+    ora roomFlags
+    sta roomFlags
 
-    lda RsSpawnItem
+    lda rRoomItem
     sta cdItemType,x
-    lda RsSpawnItemExPos
+    lda rRoomItemExPos
     sta cdItemExPos,x
+.rts
     rts
-
-Rs_ItemKey_Center: SUBROUTINE
-    lda #$00
-    beq .itemkey_center_cont ; jmp
-Rs_ItemKey: ; SUBROUTINE
-    lda roomEX
-.itemkey_center_cont
-    sta RsSpawnItemExPos
-    lda #GI_KEY
-    sta RsSpawnItem
-    bne Rs_ItemCheckAppear ; jmp
 
 Rs_Item: SUBROUTINE
     lda roomEX
-    sta RsSpawnItem
-    lda #$00
-    sta RsSpawnItemExPos
+    ldx #$00
+    beq .set_item ; jmp
 
-Rs_ItemCheckAppear: SUBROUTINE
-    lda roomENCount
-    bne .rts ; more enemies to kill
-    lda roomId
-    and #$7F
-    tax
-    lda rWorldRoomFlags,x
-    bmi .NoLoad
+Rs_ItemKey_Center: ; SUBROUTINE
+    ldx #$00
+    beq .itemkey_cont ; jmp
+Rs_ItemKey: ; SUBROUTINE
+    ldx roomEX
+.itemkey_cont
+    lda #GI_KEY
 
-    lda roomFlags
-    and #RF_EV_CLEAR ; | #RF_EV_ENCLEAR
-    beq .rts
-
-    jsr Rs_SpawnPermItem
-
-.NoLoad
-    lda #RS_NONE
-    sta roomRS
-.rts
+.set_item
+    sta wRoomItem
+    stx wRoomItemExPos
     rts
 
 Rs_EntDungBush: SUBROUTINE
@@ -361,7 +368,7 @@ PlaceStairs_Type:
     txa
     pha ; type
 
-    jsr Rs_SelectEnSlotByPri
+    jsr RsSelectEnSlotByPri
 
 .entity_index_set
     lda #EN_STAIRS
@@ -401,7 +408,10 @@ Rs_StairsBlock_P1C2C: ; SUBROUTINE
     ldy #STAIR_POS_P7448
     bpl PlaceStairs ; jmp
 
-Rs_StairsBlockSpiralKey
+Rs_StairsBlockSpiralKey:
+    jsr Rs_ItemKey_Center ; TODO: set position
+    lda #RS_STAIRS_BLOCK_SPIRAL
+    sta roomRS
 Rs_StairsBlockSpiral: ; SUBROUTINE
     lda roomFlags
     and #RF_EV_CLEAR
@@ -409,32 +419,20 @@ Rs_StairsBlockSpiral: ; SUBROUTINE
     ldy #STAIR_POS_P2828
     bpl PlaceStairs ; jmp
 
-Rs_StairsEast: ; SUBROUTINE
 Rs_StairsEastCenterKey: ; SUBROUTINE
+    jsr Rs_ItemKey_Center
+    lda #RS_STAIRS_EAST
+    sta roomRS
+Rs_StairsEast: ; SUBROUTINE
     lda rHaltType
     cmp #HALT_TYPE_RSCR_EAST
-    bne .do_key
+    bne .rts
     lda #BoardXR+1
     sta plX
     sta plXL
 
     lda #HALT_TYPE_EXIT_TO_STAIRS
     jmp EXIT_TO_SUBWORLD
-
-    lda roomRS
-    cmp #RS_STAIRS_EAST
-    beq .rts
-
-    lda roomFlags
-    and #RF_EV_CLEAR
-    beq .rts
-
-.do_key
-    jsr Rs_ItemKey_Center
-    ; This part might not be necessary if roomRS isn't forced to RS_NONE
-    lda #RS_STAIRS_EAST
-    sta roomRS
-    rts
 
 Rs_EntCaveWallCenterBlocked: SUBROUTINE
     SET_WALL_DESTROY_XY 40, 38
@@ -546,22 +544,15 @@ Rs_EntCaveBushStairs:
     jmp PlaceStairs
 
 Rs_StairwellItem: SUBROUTINE
-    lda rSubRoomIdL
-    and #$7F
-    tax
-    lda rWorldRoomFlags,x
-    bmi .NoLoad
+    lda #RS_STAIRWELL
+    sta roomRS
+
+    lda #EN_ITEM_STAIRWELL
+    sta enType
 
     lda rSubRoomIdR
     and #$7F
-    sta RsSpawnItem
-    lda #$87
-    sta RsSpawnItemExPos
-    jsr Rs_SpawnPermItem
-
-.NoLoad
-    lda #RS_STAIRWELL
-    sta roomRS
+    sta cdItemType
 
 Rs_Stairwell: SUBROUTINE
     lda plY

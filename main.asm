@@ -142,6 +142,7 @@ right_text
 BANK_10
     INCLUDE "b/sh.asm"
     INCLUDE "gen/ItemId_DelLUT.asm"
+    INCLUDE "gen/HaveItem_DelLUT.asm"
     LOG_BANK_SIZE "-BANK 10- Shops and Get Items", BANK_10
 
 ; ****************************************
@@ -841,6 +842,7 @@ BANK_53
     INCLUDE "en/En_Armos.asm"
     INCLUDE "en/En_Stairs.asm"
     INCLUDE "en/En_Item.asm"
+    INCLUDE "en/En_ItemStairwell.asm"
     LOG_BANK_SIZE "-BANK 53-", BANK_53
 
 ; ****************************************

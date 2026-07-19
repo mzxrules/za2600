@@ -210,6 +210,10 @@ endPFCollision
 .RoomScript:
     jsr Rs_Del
 
+    lda roomENCount
+    bne .Entity ; more enemies to kill
+    jsr RsCheckItemAppear
+
 .Entity
     ldx #1
     stx enNum

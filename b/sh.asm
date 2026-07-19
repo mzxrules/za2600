@@ -298,6 +298,66 @@ GiError: SUBROUTINE
     jmp GiError
 
 ;==============================================================================
+; HaveGiDel
+;----------
+; Check if player already has an important item (Stairwell only)
+; X = item
+; A returns non-zero if the item was already collected
+; Does not touch Y register
+;==============================================================================
+HaveGiDel: SUBROUTINE
+    lda #1
+    cpx #GI_MASTER_KEY
+    bcc .rts
+    cpx #GI_CANDLE_RED + 1
+    bcs .rts
+
+    lda HaveItemH-#GI_MASTER_KEY,x
+    pha
+    lda HaveItemL-#GI_MASTER_KEY,x
+    pha
+.rts
+    rts
+
+HaveGiShield:
+HaveGiFlute:
+HaveGiMeat:
+HaveGiSword1:
+HaveGiSword2:
+HaveGiSword3:
+    lda Bit8+2-GI_SHIELD,x
+    and itemFlags
+    rts
+
+HaveGiRingRed:
+HaveGiWand:
+HaveGiBook:
+HaveGiRang:
+HaveGiRaft:
+HaveGiBoots:
+HaveGiBracelet:
+HaveGiRingBlue:
+    lda Bit8-GI_WAND,x
+.cGiRedRing
+    and itemFlags+1
+    rts
+
+HaveGiBow:
+HaveGiArrow:
+HaveGiArrowSilver:
+HaveGiCandleBlue:
+HaveGiCandleRed:
+; HaveGiNote:
+    lda Bit8-GI_BOW,x
+    and itemFlags+2
+    rts
+
+HaveGiMasterKey:
+    lda itemKeys
+    and #$80
+    rts
+
+;==============================================================================
 ; NpcShop_UpdateRupees
 ; Increments/Decrements rupee count for shops
 ; X,Y is clobbered

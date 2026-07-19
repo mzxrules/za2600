@@ -59,7 +59,7 @@ roomTimer   ds 1 ; Dungeon Shutter / Room animation timer
 roomFlags   ds 1
 RF_EV_LOAD      = $80 ; 1000_0000 Force Load Room
 RF_EV_LOADED    = $40 ; 0100_0000 Room Load happened this frame
-;RF_EV_ENCLEAR  = $20 ; 0010_0000 Enemy Clear event
+RF_EV_ITEM      = $20 ; 0010_0000 Room Item Drop
 RF_NO_ENCLEAR   = $10 ; 0001_0000 Blocks Enemy Cleared from setting Room Cleared
 RF_EV_CLEAR     = $08 ; 0000_1000 Room Cleared (Enemies dead, or puzzle solved)
 RF_PF_IGNORE    = $04 ; 0000_0100 Room PF ignored in center room
@@ -670,11 +670,6 @@ MiSysColDY      ds 1
 MiSysColFlag    ds 1
 atan2Temp       ds 1
 
-    SEG.U VARS_RS
-    ORG Temp0
-RsSpawnItem         ds 1
-RsSpawnItemExPos    ds 1
-
     SEG.U VARS_SHOP_KERNEL
     ORG Temp0
 ShopSpr0    ds 2
@@ -734,6 +729,8 @@ TEXT_MODE_SHOP      = $82
 RF_WC_ROOM_BOOT = $80
 RF_WC_ROOM_DARK = $40
 ;               ; $3F = Room Color Index
+ RW RoomItem,           ds 1
+ RW RoomItemExPos,      ds 1
  RW RoomENFlags,        ds 1
  RW RoomPF2Type,        ds 1
  ROOM_PF2 TRIFORCE, 35

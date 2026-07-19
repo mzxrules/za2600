@@ -11,11 +11,11 @@ Rs_ShoreItem: SUBROUTINE
     bmi Rs_Shore ; #WRF_SV_ITEM_GET ;.NoLoad
 
     lda roomEX
-    sta RsSpawnItem
+    sta wRoomItem
     lda #$7E
-    sta RsSpawnItemExPos
+    sta wRoomItemExPos
 
-    jsr Rs_SpawnPermItem
+    jsr RsSpawnPermItem
 
 Rs_Shore: ; SUBROUTINE
     lda #RF_PF_AXIS

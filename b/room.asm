@@ -31,6 +31,8 @@ RoomUpdate: SUBROUTINE
     sta plItemTimer
     sta plItem2Time
     sta wTextMode
+    sta wRoomItem
+    sta wRoomItemExPos
 
     ldy rHaltType
     jmp HALT_GAME_FC
@@ -38,7 +40,7 @@ RoomUpdate: SUBROUTINE
 ;==============================================================================
 ; LoadRoom_Stairwell
 ;----------
-; Tests if player position would enter a cave
+; Loads one of the stairwell rooms, defined in W1 room data
 ;----------
 ; Y = W1 room to load
 ;==============================================================================

@@ -57,6 +57,7 @@ Entity_Table = [
     "EnStairs",        "SEG_53", "SEG_42", "EnDraw_Stairs",
 # EN_ID_NPC_PRI2 = EN_ITEM_GET
     "En_ItemGet",      "SEG_44", "SEG_42", "EnDraw_ItemGet",
+    "En_ItemStairwell","SEG_53", "SEG_42", "EnDraw_None",
     "En_NpcAppear",    "SEG_48", "SEG_42", "EnDraw_Npc",
     "En_Npc",          "SEG_45", "SEG_42", "EnDraw_Npc",
     "En_NpcMonster",   "SEG_45", "SEG_42", "EnDraw_Npc",
@@ -245,7 +246,7 @@ GiValues_Table = [
     "GiHeart",
 # above items have hardcoded ordering, and flash blue
     "GiKey",
-    "GiMasterKey",
+    "GiMasterKey", # Start of stairwell HaveGi
 
     "GiShield",
     "GiFlute",
@@ -270,7 +271,7 @@ GiValues_Table = [
     "GiArrowSilver",
     "GiCandleBlue",
 
-    "GiCandleRed",
+    "GiCandleRed", # End of stairwell HaveGi
     "GiNote",
     "GiPotionBlue",
     "GiPotionRed",
@@ -284,6 +285,8 @@ GiValues_Table = [
     "GiBowArrowSilver",
     "GiWandBook",
 ]
+
+HaveGi_Table = [f"Have{item}" for item in GiValues_Table[9:-9]]
 
 Stairwell_Destination_Table = \
     [ f'Sw_{x:02X}' for x in range(0, 0x80) ] + \
@@ -354,17 +357,26 @@ tbl = [
     ],
     bankLut=None
     ),
+    # Sets up pointer table for giving items
     GameEnum("ItemId", "Gi",
-    genEditorBindings=True,
+    genEditorBindings=False,
     genPtrTable=True,
     genConstants=False,
     vals=GiValues_Table[:-3],
     bankLut=None),
+    # Sets up Gi constants
     GameEnum("ItemId", "Gi",
     genEditorBindings=True,
     genPtrTable=False,
     genConstants=True,
     vals=GiValues_Table,
+    bankLut=None),
+    # Sets up ptr table for stairwell get item checks
+    GameEnum("HaveItem", "HaveGi",
+    genEditorBindings=False,
+    genPtrTable=True,
+    genConstants=False,
+    vals=HaveGi_Table,
     bankLut=None),
     GameEnum("MusicSeq", "Ms",
     genEditorBindings=False,
