@@ -303,20 +303,67 @@ RsSpawnPermItem: ; SUBROUTINE
 Rs_Item: SUBROUTINE
     lda roomEX
     ldx #$00
-    beq .set_item ; jmp
+    beq RsSetItemAndPos ; jmp
 
 Rs_ItemKey_Center: ; SUBROUTINE
     ldx #$00
-    beq .itemkey_cont ; jmp
-Rs_ItemKey: ; SUBROUTINE
-    ldx roomEX
-.itemkey_cont
     lda #GI_KEY
+    bne RsSetItemAndPos ; jmp
 
-.set_item
+Rs_ItemMap:
+Rs_ItemCompass:
+Rs_ItemKey:
+Rs_ItemBomb:
+Rs_ItemRupee5:
+    ldx roomRS
+    lda RsSetItem_LUT-#RS_ITEM_MAP,x
+    ldx roomEX
+
+RsSetItemAndPos
     sta wRoomItem
     stx wRoomItemExPos
     rts
+
+RsSetItem_LUT:
+    .byte #GI_MAP
+    .byte #GI_COMPASS
+    .byte #GI_KEY
+    .byte #GI_BOMB
+    .byte #GI_RUPEE5
+
+Rs_StairsBlockCompass_P402C:
+Rs_StairsBlockKey_P402C:
+Rs_StairsBlockBomb_P402C:
+Rs_StairsBlockRupee5_P402C:
+    ldx roomRS
+    lda RsSetItem_LUT+1-#RS_STAIRS_BLOCK_COMPASS_P402C,x
+    ldx #RS_STAIRS_BLOCK_P402C
+    stx roomRS
+    ldx #$4A
+    bne RsSetItemAndPos ; jmp
+
+Rs_StairsBlockCompass_P6C2C:
+Rs_StairsBlockKey_P6C2C:
+Rs_StairsBlockBomb_P6C2C:
+Rs_StairsBlockRupee5_P6C2C:
+    ldx roomRS
+    lda RsSetItem_LUT+1-#RS_STAIRS_BLOCK_COMPASS_P6C2C,x
+    ldx #RS_STAIRS_BLOCK_P6C2C
+    stx roomRS
+    ldx #0
+    beq RsSetItemAndPos ; jmp
+
+Rs_StairsEastCenterKey:
+Rs_StairsEastCenterBomb:
+Rs_StairsEastCenterRupee5:
+; In theory it should be safe to miss one update cycle of script,
+; as player shouldn't be able to trigger the loading zone
+    ldx roomRS
+    lda RsSetItem_LUT+2-#RS_STAIRS_EAST_CENTER_KEY,x
+    ldx #RS_STAIRS_EAST
+    stx roomRS
+    ldx #0
+    beq RsSetItemAndPos ; jmp
 
 Rs_EntDungBush: SUBROUTINE
     lda #RS_ENT_DUNG_STAIRS
@@ -401,6 +448,7 @@ Rs_Stairs: ;SUBROUTINE
 
 Rs_StairsBlock_P402C:
 Rs_StairsBlockArrow:
+Rs_StairsBlock_P6C2C:
 Rs_StairsBlock_P1C2C: ; SUBROUTINE
     lda roomFlags
     and #RF_EV_CLEAR
@@ -409,7 +457,9 @@ Rs_StairsBlock_P1C2C: ; SUBROUTINE
     bpl PlaceStairs ; jmp
 
 Rs_StairsBlockSpiralKey:
-    jsr Rs_ItemKey_Center ; TODO: set position
+    ldx #$DE
+    lda #GI_KEY
+    jsr RsSetItemAndPos
     lda #RS_STAIRS_BLOCK_SPIRAL
     sta roomRS
 Rs_StairsBlockSpiral: ; SUBROUTINE
@@ -419,10 +469,6 @@ Rs_StairsBlockSpiral: ; SUBROUTINE
     ldy #STAIR_POS_P2828
     bpl PlaceStairs ; jmp
 
-Rs_StairsEastCenterKey: ; SUBROUTINE
-    jsr Rs_ItemKey_Center
-    lda #RS_STAIRS_EAST
-    sta roomRS
 Rs_StairsEast: ; SUBROUTINE
     lda rHaltType
     cmp #HALT_TYPE_RSCR_EAST

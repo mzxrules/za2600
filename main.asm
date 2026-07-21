@@ -513,6 +513,7 @@ BANK_33
     INCLUDE "rs/RsInit_StairsBlock_P402C.asm"
     INCLUDE "rs/RsInit_StairsBlock_P1C2C.asm"
     INCLUDE "rs/RsInit_StairsBlock_P403C.asm"
+    INCLUDE "rs/RsInit_StairsBlock_P6C2C.asm"
     INCLUDE "rs/RsInit_StairsBlockSpiral.asm"
     INCLUDE "rs/RsInit_StairsBlockPath.asm"
     INCLUDE "rs/RsInit_StairsBlockArrow.asm"

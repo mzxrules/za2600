@@ -2,6 +2,7 @@
 from mesg import *
 from dataclasses import dataclass, field
 from func_common import ToSnakeCase
+import re
 
 def ToAsm(data, n=16):
     result = ""
@@ -184,14 +185,28 @@ HaltTask_Table = [
 RoomScript_Table = [
     "Rs_None",                      "RsInit_None",
     "Rs_StairsBlock_P402C",         "RsInit_StairsBlock_P402C",
+    #Rs_StairsBlock*_P402C below must be grouped
+    "Rs_StairsBlockCompass_P402C",  "RsInit_StairsBlock_P402C",
+    "Rs_StairsBlockKey_P402C",      "RsInit_StairsBlock_P402C",
+    "Rs_StairsBlockBomb_P402C",     "RsInit_StairsBlock_P402C",
+    "Rs_StairsBlockRupee5_P402C",   "RsInit_StairsBlock_P402C",
     "Rs_StairsBlock_P1C2C",         "RsInit_StairsBlock_P1C2C",
     "Rs_StairsBlock_P403C",         "RsInit_StairsBlock_P403C",
+    "Rs_StairsBlock_P6C2C",         "RsInit_StairsBlock_P6C2C", # Reverse C room
+    #Rs_StairsBlock*_P6C2C below must be grouped
+    "Rs_StairsBlockCompass_P6C2C",  "RsInit_StairsBlock_P6C2C",
+    "Rs_StairsBlockKey_P6C2C",      "RsInit_StairsBlock_P6C2C",
+    "Rs_StairsBlockBomb_P6C2C",     "RsInit_StairsBlock_P6C2C",
+    "Rs_StairsBlockRupee5_P6C2C",   "RsInit_StairsBlock_P6C2C",
     "Rs_StairsBlockPath",           "RsInit_StairsBlockPath",
     "Rs_StairsBlockArrow",          "RsInit_StairsBlockArrow",
     "Rs_StairsBlockSpiral",         "RsInit_StairsBlockSpiral",
     "Rs_StairsBlockSpiralKey",      "RsInit_StairsBlockSpiralKey",
     "Rs_StairsEast",                "RsInit_StairsEast",
+    #Rs_StairsEastCenter* below must be grouped
     "Rs_StairsEastCenterKey",       "RsInit_StairsEast",
+    "Rs_StairsEastCenterBomb",      "RsInit_StairsEast",
+    "Rs_StairsEastCenterRupee5",    "RsInit_StairsEast",
     "Rs_BadHiddenCave",             "RsInit_None",
     "Rs_EntCaveWallLeftBlocked",    "RsInit_EntCaveWallLeftBlocked",
     "Rs_EntCaveWallCenterBlocked",  "RsInit_EntCaveWallCenterBlocked",
@@ -220,7 +235,12 @@ RoomScript_Table = [
     "Rs_ExitDung2",                 "RsInit_None",
     "Rs_FairyFountain",             "RsInit_FairyFountain",
     "Rs_Item",                      "RsInit_None",
+    #Rs_Item* below must be grouped
+    "Rs_ItemMap",                   "RsInit_None",
+    "Rs_ItemCompass",               "RsInit_None",
     "Rs_ItemKey",                   "RsInit_None",
+    "Rs_ItemBomb",                  "RsInit_None",
+    "Rs_ItemRupee5",                "RsInit_None",
     "Rs_Maze",                      "RsInit_None",
     "Rs_Npc",                       "RsInit_None",
     "Rs_TakeHeartRupee",            "RsInit_None",
@@ -727,7 +747,14 @@ def DumpConstants():
         idx = 0
         for item in e.vals:
             if e.genConstants:
-                temp = (ToSnakeCase(item), e.name, e.EnumFunc(idx))
+                itemSnakeCased = ""
+
+                if match := re.search(r'(.+)(_[Pp][0-9A-Fa-f]{4})$', item):
+                    itemSnakeCased = ToSnakeCase(match.group(1)) + match.group(2)
+                else:
+                    itemSnakeCased = ToSnakeCase(item)
+
+                temp = (itemSnakeCased, e.name, e.EnumFunc(idx))
                 const.append(temp)
                 length = len(temp[0])
                 if length > constLen:
