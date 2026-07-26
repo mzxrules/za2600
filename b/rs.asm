@@ -366,13 +366,10 @@ Rs_StairsEastCenterRupee5:
     beq RsSetItemAndPos ; jmp
 
 Rs_EntDungBush: SUBROUTINE
-    lda #RS_ENT_DUNG_STAIRS
-    sta roomRS
     ldx #EN_STAIRS_DISPLAY_ONLY
     ldy #STAIR_POS_P401C
-    bne PlaceStairs ; jmp
+    jsr PlaceStairs
 
-Rs_EntDungStairs: SUBROUTINE
     ldx #$40
     ldy #$1C
     cpx plX
@@ -397,9 +394,9 @@ Rs_ExitDung2:
 STAIR_POS_P402C = 0
 STAIR_POS_P1834 = 1
 STAIR_POS_P7448 = 2
-STAIR_POS_P742C = 3 ; Unused
-STAIR_POS_P2828 = 4
-STAIR_POS_P401C = 5
+STAIR_POS_P2828 = 3
+STAIR_POS_P401C = 4
+STAIR_POS_P5034 = 5
 
 ; Y = Stair Position LUT index
 PlaceStairs: ; SUBROUTINE
@@ -444,6 +441,16 @@ Rs_Stairs: ;SUBROUTINE
     and #RF_EV_CLEAR
     beq .rts
     ldy #STAIR_POS_P402C
+    bpl PlaceStairs ; jmp
+
+Rs_StairsArmos:
+    lda enType
+    cmp #EN_ARMOS
+    bne .rts
+    lda enState
+    bpl .rts ; !#EN_ARMOS_STATE_UNFROZEN
+.place_stairs
+    ldy #STAIR_POS_P5034
     bpl PlaceStairs ; jmp
 
 Rs_StairsBlock_P402C:
@@ -531,6 +538,8 @@ Rs_EntCaveBushBlocked_P3428:
     SET_BUSH_DESTROY_XY 34, 28
 Rs_EntCaveBushBlocked_P402C:
     SET_BUSH_DESTROY_XY 40, 2C
+Rs_EntCaveBushBlocked_P4C3C:
+    SET_BUSH_DESTROY_XY 4C, 3C
 Rs_EntCaveBushBlocked_P5820:
     SET_BUSH_DESTROY_XY 58, 20
 Rs_EntCaveBushBlocked_P6420:

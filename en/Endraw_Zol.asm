@@ -3,16 +3,14 @@
 ;==============================================================================
 
 EnDraw_Zol: SUBROUTINE
-    ldy #CI_EN_BLACK
-    jsr EnDraw_PosAndStunColor
-
     lda #>SprE22
     sta enSpr+1
 
     lda Frame
-    lsr
-    and #8
-    clc
+    and #$10
+    lsr ; clc
     adc #<SprE22
     sta enSpr
-    rts
+
+    ldy #CI_EN_BLACK
+    jmp EnDraw_PosAndStunColor

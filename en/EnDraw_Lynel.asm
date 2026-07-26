@@ -20,4 +20,4 @@ EnDraw_Lynel: SUBROUTINE
     jsr EnDraw_PosAndStunColor
     jmp EnDraw_Sword
 
-    LOG_SIZE "EnDraw_Darknut", EnDraw_Darknut
+    LOG_SIZE "EnDraw_Lynel", EnDraw_Lynel

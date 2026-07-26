@@ -70,6 +70,7 @@ EnDraw_PosAndStunColor_NoDynamicColor
     asl
     asl
     adc EnDrawColor
+EnDraw_PosAndColor_NoDynamicColor
     sta wEnColor
 
 EnDraw_Pos: SUBROUTINE

@@ -14,12 +14,14 @@ PF_OFF_LUT = {
 }
 
 DESTROY_LOCATIONS = {}
+BALL_POSITION_LUT = {}
 
 # x, y, rs_binding, opened rs_Binding
 bush_locations = [
     (0x34,0x28, None, None),
     (0x40,0x1C, "Rs_EntDungBushBlocked", "Rs_EntDungBush"),
     (0x40,0x2C, None, None),
+    (0x4C,0x3C, None, None),
     (0x58,0x20, None, None),
     (0x64,0x20, None, None),
     (0x64,0x38, None, None),
@@ -99,19 +101,14 @@ def set_destroy_location(x, y, depth):
     if DESTROY_LOCATIONS[(x,y)] < depth:
         DESTROY_LOCATIONS[(x,y)] = depth
 
+def set_ball_position(x,y):
+    BALL_POSITION_LUT.setdefault((x,y), len(BALL_POSITION_LUT))
+    BALL_POSITION_LUT.setdefault(get_ball_postXY(x,y),len(BALL_POSITION_LUT))
+
 def generate_ball_pos(x, y):
-    output = ""
-    if x is not None:
-        output+= f'''
-    lda #${x:02X}
-    sta blX
+    return f'''
+    ldy #{BALL_POSITION_LUT[(x,y)]} ; (${x:02X}, ${y:02X})
 '''.lstrip('\n')
-    if y is not None:
-        output+= f'''
-    lda #${y:02X}
-    sta blY
-'''.lstrip('\n')
-    return output
 
 def generate_roomRS_swap(openedRS):
     if openedRS is not None:
@@ -138,84 +135,65 @@ def generate_opening(x, y, depth, preDestroy, blockedRS, openedRS, label):
 '''.lstrip('\n')
     if blockedRS is not None:
         output += f'''
-{rs_to_rsinit(blockedRS)}
+{rs_to_rsinit(blockedRS)} ; External Ref
 '''.lstrip('\n')
     # Ball initial position
     ax = x
     ay = y
     # Ball final position
     bx, by = get_ball_postXY(x, y)
-    # Ball initial and final shared positions
-    cx = None
-    cy = None
 
-    if by >= 0x70:
-        bx = None
-    if ay == by:
-        cy = ay
-        ay = None
-        by = None
-
-    destroy_jmp = f'jmp PF_Destroy_P{x:02X}{y:02X}_{depth}'
-
-    cond_test = f'''
-    ldy roomId
-    lda rWorldRoomFlags,y
-    and #WRF_SV_DESTROY
-    bne {label}_Opened_{plabel}
-'''.lstrip('\n')
-
-    if (depth*4-1) != 7:
-        output += f'''
-    lda #{depth*4-1}
-    sta wBLH
-'''.lstrip('\n')
-
-    output += f'''
-{label}Test_{plabel}
-'''.lstrip('\n')
+    destroy_label = f'PF_Destroy_P{x:02X}{y:02X}_{depth}'
+    setball_label = f'PF_SetBallWall' if depth != 2 else f'PF_SetBallPos'
 
 ##############################################
     if preDestroy:
 ##############################################
-        output += ' ; Pre destroy\n'
-        output += generate_ball_pos(cx, cy)
-        output += cond_test
+        output += ' ; preDestroy\n'
         output += generate_ball_pos(ax, ay)
         output += f'''
-    {destroy_jmp}
-{label}_Opened_{plabel}
+    jsr PF_Check_WRF_SV_DESTROY
+    beq {label}_Closed_{plabel}
 '''.lstrip('\n')
         if openedRS is not None:
             output += f'''
-{rs_to_rsinit(openedRS)}
+{rs_to_rsinit(openedRS)}: ; External Ref
+'''.lstrip('\n')
+        output += f'''
+
+{label}_Opened_{plabel}
 '''.lstrip('\n')
         output += generate_ball_pos(bx, by)
         output += generate_roomRS_swap(openedRS)
         output += f'''
-    {destroy_jmp}
+{label}_Closed_{plabel}:
+    jsr {setball_label}
+    jmp {destroy_label}
 
 '''.lstrip('\n')
 
 ##############################################
     else: # no preDestroy
 ##############################################
-        output += ' ; No Pre destroy\n'
-        output += generate_ball_pos(cx, cy)
-        output += cond_test
+        output += ' ; No preDestroy\n'
         output += generate_ball_pos(ax, ay)
         output += f'''
-    rts
-{label}_Opened_{plabel}
+    jsr PF_Check_WRF_SV_DESTROY
+    beq {label}_Closed_{plabel}
 '''.lstrip('\n')
         if openedRS is not None:
             output += f'''
 {rs_to_rsinit(openedRS)}
 '''.lstrip('\n')
+        output += f'''
+{label}_Opened_{plabel}
+'''.lstrip('\n')
         output += generate_ball_pos(bx, by)
         output += generate_roomRS_swap(openedRS)
         output += f'''
-    {destroy_jmp}
+    jsr {destroy_label}
+{label}_Closed_{plabel}:
+    jmp {setball_label}
 
 '''.lstrip('\n')
 
@@ -226,14 +204,53 @@ def generate_opening(x, y, depth, preDestroy, blockedRS, openedRS, label):
 def main_func():
     for x,y,_,_ in bush_locations:
         set_destroy_location(x,y, 2)
+        set_ball_position(x,y)
 
     for x,y,_,_ in wall_locations:
         set_destroy_location(x,y, 3)
+        set_ball_position(x,y)
 
     output = ""
     for k, depth in DESTROY_LOCATIONS.items():
         x, y = k
         output += gen_pf_destroy(x,y, depth)
+
+#create ball pos lut
+    output += f'''
+PF_BallX_LUT:
+'''.lstrip('\n')
+    for x, y in BALL_POSITION_LUT:
+        output += f"    .byte #${x:02X}\n"
+
+    output += f'''
+PF_BallY_LUT:
+'''.lstrip('\n')
+    for x, y in BALL_POSITION_LUT:
+        output += f"    .byte #${y:02X}\n"
+    output += "\n"
+
+# create subroutine for extracting flag
+    pf_subroutine = f'''
+PF_Check_WRF_SV_DESTROY: SUBROUTINE
+    ldx roomId
+    lda rWorldRoomFlags,x
+    and #WRF_SV_DESTROY
+    rts
+
+PF_SetBallWall: SUBROUTINE
+    lda #11
+    sta wBLH
+; y = position lut index
+PF_SetBallPos: SUBROUTINE
+    lda PF_BallX_LUT,y
+    sta blX
+    lda PF_BallY_LUT,y
+    sta blY
+    rts
+
+'''.lstrip('\n')
+
+    output += pf_subroutine
 
     for v in bush_locations:
         output += generate_rsinit_bush_cave(v)

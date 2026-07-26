@@ -144,7 +144,7 @@ def PackRoomAndDoorData(worldId, level):
         # 0xF0 00 = full address
         #   X1 8x = 0x81 in A reg, repeated to show what I mean.
         #
-        # PF13L and PF1R reserve 5 bits, while PF2 reserve 6 bits, leaving 8 bits for the 1 byte "door" data
+        # PF1L and PF1R reserve 5 bits, while PF2 reserve 6 bits, leaving 8 bits for the 1 byte "door" data
         # Chunking of the door byte is done in a way to minimize shifts
         roomMask = [0xF1, 0xF1, 0xF3] # PF1L, PF1R, PF2 final packed layout
         doorMask = [0x07, 0xE0, 0x18] # bits to extract from the "door" byte, mapped to PF1L, PF1R, PF2
@@ -173,7 +173,7 @@ def PackRoomAndDoorData(worldId, level):
     names = ["PF1L", "PF1R", "PF2"]
     with open(f"gen/world/b{worldId}world.asm", "w") as file:
         for i in range(3):
-            file.write("; {}\n".format(names[i]))
+            file.write(f"; {names[i]}\n")
             file.write(ToAsm(roomSpriteIds[i],16))
     with open(f"gen/world/b{worldId}wa.bin", "wb") as file:
         file.write(bytes(walls))
@@ -362,4 +362,5 @@ def Main():
     GenerateMapData()
     print("WORLD DATA REBUILT")
 
-Main()
+if __name__ == '__main__':
+    Main()

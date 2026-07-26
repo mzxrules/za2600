@@ -29,6 +29,13 @@ EnStairs: SUBROUTINE
     cpy plY
     bne .rts
     tax
+; Special case for Armos
+    lda roomRS
+    cmp #RS_STAIRS_ARMOS
+    bne .to_subworld
+    ldx #$40
+    ldy #$20
+.to_subworld
     lda #HALT_TYPE_EXIT_TO_STAIRS
     jmp EXIT_TO_SUBWORLD
 .rts
@@ -63,16 +70,14 @@ EnStairs_Position: SUBROUTINE
 
 
 StairPosX:
-    .byte #$40, #$18, #$74, #$74
-    .byte #$28, #$40
+    .byte #$40, #$18, #$74, #$28
+    .byte #$40, #$50
 StairBushPosX:
-StairDungPosX:
-    .byte #$40, #$34, #$40, #$58
-    .byte #$64, #$64, #$6C
+    .byte #$40, #$34, #$40, #$4C
+    .byte #$58, #$64, #$64, #$6C
 StairPosY:
-    .byte #$2C, #$34, #$48, #$2C
-    .byte #$28, #$1C
+    .byte #$2C, #$34, #$48, #$28
+    .byte #$1C, #$34
 StairBushPosY:
-StairDungPosY:
-    .byte #$1C, #$28, #$2C, #$20
-    .byte #$20, #$38, #$18
+    .byte #$1C, #$28, #$2C, #$3C
+    .byte #$20, #$20, #$38, #$18

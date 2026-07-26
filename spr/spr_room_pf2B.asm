@@ -339,17 +339,17 @@ PF2Room19:
     .byte $00 ; |........| mirrored
     .byte $00 ; |........| mirrored
 PF2Room20:
-    .byte $0F ; |XXXX....| mirrored
-    .byte $0F ; |XXXX....| mirrored
-    .byte $0C ; |..XX....| mirrored
-    .byte $0C ; |..XX....| mirrored
-    .byte $0C ; |..XX....| mirrored
-    .byte $0C ; |..XX....| mirrored
-    .byte $0C ; |..XX....| mirrored
-    .byte $0C ; |..XX....| mirrored
-    .byte $0C ; |..XX....| mirrored
-    .byte $0F ; |XXXX....| mirrored
-    .byte $0F ; |XXXX....| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
     .byte $00 ; |........| mirrored
     .byte $00 ; |........| mirrored
     .byte $00 ; |........| mirrored
@@ -374,21 +374,21 @@ PF2Room21:
     .byte $00 ; |........| mirrored
 PF2Room22:
     .byte $00 ; |........| mirrored
-    .byte $B0 ; |....XX.X| mirrored
-    .byte $B0 ; |....XX.X| mirrored
     .byte $00 ; |........| mirrored
-    .byte $B0 ; |....XX.X| mirrored
-    .byte $B0 ; |....XX.X| mirrored
     .byte $00 ; |........| mirrored
-    .byte $80 ; |.......X| mirrored
-    .byte $80 ; |.......X| mirrored
     .byte $00 ; |........| mirrored
-    .byte $B0 ; |....XX.X| mirrored
-    .byte $B0 ; |....XX.X| mirrored
     .byte $00 ; |........| mirrored
-    .byte $B0 ; |....XX.X| mirrored
-    .byte $B0 ; |....XX.X| mirrored
-    .byte $C0 ; |......XX| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
 PF2Room23:
     .byte $3E ; |.XXXXX..| mirrored
     .byte $3E ; |.XXXXX..| mirrored
@@ -419,10 +419,10 @@ PF2Room24:
     .byte $00 ; |........| mirrored
     .byte $00 ; |........| mirrored
     .byte $00 ; |........| mirrored
-    .byte $01 ; |X.......| mirrored
-    .byte $01 ; |X.......| mirrored
-    .byte $07 ; |XXX.....| mirrored
-    .byte $07 ; |XXX.....| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $00 ; |........| mirrored
 PF2Room25:
     .byte $00 ; |........| mirrored
     .byte $00 ; |........| mirrored

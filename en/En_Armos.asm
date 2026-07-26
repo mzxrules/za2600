@@ -3,8 +3,8 @@
 ;==============================================================================
 
 ; enState flags
-EN_ARMOS_STATE_UNFROZEN = #$80
-EN_ARMOS_STATE_DOUBLE   = #$02 ; used to draw second armos and stores if alive
+EN_ARMOS_STATE_UNFROZEN = #$80 ; EXTERNAL! Doubles as init flag
+EN_ARMOS_STATE_DOUBLE   = #$02 ; NUSIZ flag, stores if second armos is alive
 EN_ARMOS_STATE_SINGLE   = #$01 ; used to store if base armos is alive
 
 EN_ARMOS_DISPLACE       = #$20 ; units that second Armos is displaced by on x
@@ -31,6 +31,12 @@ En_Armos: SUBROUTINE
     sta enState,x
     lda #$0F
     sta enHp,x
+    lda roomRS
+    cmp #RS_STAIRS_ARMOS
+    bne .no_solve_seq
+    lda #SEQ_SOLVE_DUR
+    sta SeqSolveCur
+.no_solve_seq
     lda #0
 .skip_main_start
     asl
@@ -238,11 +244,10 @@ En_ArmosCalcDamage: SUBROUTINE
     rts
 
 En_Armos_Card_WallCheck: SUBROUTINE
-    ldy #0
     lda enState,x
     and #EN_ARMOS_STATE_DOUBLE
-    beq .checkBounds
-    iny ; #1
+    lsr
+    tay ; 0 or 1
 
 .checkBounds
 ; Check board boundaries

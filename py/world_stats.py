@@ -119,19 +119,21 @@ def log_sprite_locations():
         output += f"  W{i} PF2 -> {locations}\n"
         return output
 
+    # Group overworld and dungeons together
     worldOrder = [0, 3, 1, 2, 4, 5]
     mdata = GetMapData()
     output = ""
 
     for id in range(64):
         editorId = (id // 32) * 64 + (id % 32)
-        output += f"SPR_{id:02} OVER ({editorId})\n"
+        output += f"SPR_{id:02} OVER Editor: {editorId}\n"
         for i in worldOrder[0:2]:
             output += log_world_sprite(i)
         output += "\n"
 
     for id in range(64):
-        output += f"SPR_{id:02} DUNG ({editorId + 128})\n"
+        editorId = (id // 32) * 64 + (id % 32) + 128
+        output += f"SPR_{id:02} DUNG Editor:{editorId}\n"
         for i in worldOrder[2:6]:
             output += log_world_sprite(i)
         output += "\n"

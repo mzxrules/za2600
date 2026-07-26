@@ -407,22 +407,22 @@ PF2Room23:
     .byte $00 ; |........| mirrored
     .byte $00 ; |........| mirrored
 PF2Room24:
-    .byte $80 ; |.......X| mirrored
-    .byte $06 ; |.XX.....| mirrored
-    .byte $86 ; |.XX....X| mirrored
-    .byte $80 ; |.......X| mirrored
+    .byte $B0 ; |....XX.X| mirrored
     .byte $00 ; |........| mirrored
-    .byte $86 ; |.XX....X| mirrored
-    .byte $86 ; |.XX....X| mirrored
+    .byte $B0 ; |....XX.X| mirrored
+    .byte $B0 ; |....XX.X| mirrored
     .byte $00 ; |........| mirrored
-    .byte $80 ; |.......X| mirrored
-    .byte $86 ; |.XX....X| mirrored
-    .byte $06 ; |.XX.....| mirrored
-    .byte $80 ; |.......X| mirrored
-    .byte $80 ; |.......X| mirrored
-    .byte $06 ; |.XX.....| mirrored
-    .byte $86 ; |.XX....X| mirrored
-    .byte $80 ; |.......X| mirrored
+    .byte $B0 ; |....XX.X| mirrored
+    .byte $B0 ; |....XX.X| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $B0 ; |....XX.X| mirrored
+    .byte $B0 ; |....XX.X| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $B0 ; |....XX.X| mirrored
+    .byte $B0 ; |....XX.X| mirrored
+    .byte $00 ; |........| mirrored
+    .byte $B0 ; |....XX.X| mirrored
+    .byte $B0 ; |....XX.X| mirrored
 PF2Room25:
     .byte $00 ; |........| mirrored
     .byte $B6 ; |.XX.XX.X| mirrored
