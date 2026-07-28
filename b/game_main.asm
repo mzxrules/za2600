@@ -490,6 +490,7 @@ En_Del:
     sta BANK_SLOT
     rts
 
+; x must be RoomScript id when jump occurs
 Rs_Del:
     lda #SLOT_F0_RS0
     sta BANK_SLOT

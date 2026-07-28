@@ -209,6 +209,7 @@ RoomScript_Table = [
     "Rs_StairsEastCenterRupee5",    "RsInit_StairsEast",
     "Rs_StairsArmos",               "RsInit_None",
     "Rs_BadHiddenCave",             "RsInit_None",
+    # RsEntCaveWall must be grouped
     "Rs_EntCaveWallLeftBlocked",    "RsInit_EntCaveWallLeftBlocked",
     "Rs_EntCaveWallCenterBlocked",  "RsInit_EntCaveWallCenterBlocked",
     "Rs_EntCaveWallRightBlocked",   "RsInit_EntCaveWallRightBlocked",

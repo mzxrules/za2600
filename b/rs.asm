@@ -98,31 +98,26 @@ Rs_Npc:
 Rs_EntCaveWallLeft: SUBROUTINE
     ldx #$14
     lda #$3C
-    ldy #$38
     bne RS_TRY_ENTER_CAVE ; jmp
 
 Rs_EntCaveWallRight:
     ldx #$6C
     lda #$3C
-    ldy #$38
     bne RS_TRY_ENTER_CAVE ; jmp
 
 Rs_EntCaveWallCenter:
     ldx #$40
     lda #$3C
-    ldy #$38
     bne RS_TRY_ENTER_CAVE ; jmp
 
 Rs_EntCaveWall_P2820:
     ldx #$28
     lda #$24
-    ldy #$20
     bne RS_TRY_ENTER_CAVE ; jmp
 
 Rs_EntCaveWall_P4820:
     ldx #$48
     lda #$24
-    ldy #$20
     bne RS_TRY_ENTER_CAVE ; jmp
 
 Rs_EntCaveMidSecretNorth:
@@ -155,7 +150,6 @@ Rs_EntCaveMidSecretNorth:
 Rs_EntCaveMid:
     ldx #$40
     lda #$28
-    ldy #$20
 
 ;==============================================================================
 ; RS_TRY_ENTER_CAVE
@@ -164,9 +158,15 @@ Rs_EntCaveMid:
 ;----------
 ; X = check X and worldSX
 ; A = check y
-; Y = worldSY
+; Y = worldSY (Default is regA - 4)
 ;==============================================================================
-RS_TRY_ENTER_CAVE:
+RS_TRY_ENTER_CAVE
+    pha
+    sec
+    sbc #4
+    tay
+    pla
+RS_TRY_ENTER_CAVE_ARG_Y:
     cpx plX
     bne .rts
     cmp plY
@@ -487,116 +487,6 @@ Rs_StairsEast: ; SUBROUTINE
     lda #HALT_TYPE_EXIT_TO_STAIRS
     jmp EXIT_TO_SUBWORLD
 
-Rs_EntCaveWallCenterBlocked: SUBROUTINE
-    SET_WALL_DESTROY_XY 40, 38
-Rs_EntCaveWallLeftBlocked:
-    SET_WALL_DESTROY_XY 14, 38
-Rs_EntCaveWallRightBlocked:
-    SET_WALL_DESTROY_XY 6C, 38
-Rs_EntCaveWallBlocked_P2820:
-    SET_WALL_DESTROY_XY 28, 20
-Rs_EntCaveWallBlocked_P4820:
-    SET_WALL_DESTROY_XY 48, 20
-
-;==============================================================================
-; Rs_EntCaveWallBlocked
-;----------
-; Tests if a wall was destroyed by a bomb.
-;----------
-; Room scripts that call SET_WALL_DESTROY_XY push a RsInit_Wall_PXXYY
-; pointer onto the stack, then jumps here. If the check passes, the
-; RsInit_Wall routine is called, destroying the wall on the playfield
-;==============================================================================
-Rs_EntCaveWallBlocked
-    bit CXM0FB
-    bvc .skip_rts
-    lda plState2
-    and #PS_ACTIVE_ITEM
-    cmp #PLAYER_BOMB
-    bne .skip_rts
-    ldy plItemTimer
-    cpy #ITEM_ANIM_BOMB_BREAKWALL
-    bmi .skip_rts
-; opening destroyed
-    lda #SEQ_SOLVE_DUR
-    sta SeqSolveCur
-    ldy roomId
-    lda rWorldRoomFlags,y
-    ora #WRF_SV_DESTROY
-    sta wWorldRoomFlags,y
-    rts ; jmp RsInit_Wall
-.skip_rts
-    pla
-    pla
-.rts
-    rts
-
-; Read Rs_EntCaveBushBlocked
-Rs_EntDungBushBlocked: SUBROUTINE ; $40, $1C
-    SET_BUSH_DESTROY_XY 40, 1C
-Rs_EntCaveBushBlocked_P3428:
-    SET_BUSH_DESTROY_XY 34, 28
-Rs_EntCaveBushBlocked_P402C:
-    SET_BUSH_DESTROY_XY 40, 2C
-Rs_EntCaveBushBlocked_P4C3C:
-    SET_BUSH_DESTROY_XY 4C, 3C
-Rs_EntCaveBushBlocked_P5820:
-    SET_BUSH_DESTROY_XY 58, 20
-Rs_EntCaveBushBlocked_P6420:
-    SET_BUSH_DESTROY_XY 64, 20
-Rs_EntCaveBushBlocked_P6438:
-    SET_BUSH_DESTROY_XY 64, 38
-Rs_EntCaveBushBlocked_P6C18:
-    SET_BUSH_DESTROY_XY 6C, 18
-
-;==============================================================================
-; Rs_EntCaveBushBlocked
-;----------
-; Tests if a bush was destroyed by fire.
-;----------
-; Room scripts that call SET_BUSH_DESTROY_XY push a RsInit_Bush_PXXYY
-; pointer onto the stack, then jump here. If the check passes, the
-; RsInit_Bush routine is called, which removes the bush from the playfield.
-;==============================================================================
-Rs_EntCaveBushBlocked
-    ldy roomId
-    lda rWorldRoomFlags,y
-    and #WRF_SV_DESTROY
-    bne Rs_EntCaveBushStairs
-
-    bit CXM0FB
-    bvc .skip_rts
-    lda plState3
-    and #PS_ACTIVE_ITEM2
-    cmp #PLAYER_FIRE_FX
-    bne .skip_rts
-    lda plItem2Time
-    cmp #ITEM_ANIM_FIRE_BURNBUSH
-    bcc .skip_rts
-
-; opening destroyed
-    lda #SEQ_SOLVE_DUR
-    sta SeqSolveCur
-    ldy roomId
-    lda rWorldRoomFlags,y
-    ora #WRF_SV_DESTROY
-    sta wWorldRoomFlags,y
-    rts ; jmp RsInit_Bush_PXXYY
-.skip_rts
-    pla
-    pla
-.rts
-    rts
-
-Rs_EntCaveBushStairs:
-    lda roomFlags
-    and #RF_EV_CLEAR
-    beq .rts
-    lda roomRS
-    sec
-    sbc #RS_ENT_DUNG_BUSH_BLOCKED - (StairBushPosX - StairPosX)
-    tay
-    jmp PlaceStairs
 
 Rs_StairwellItem: SUBROUTINE
     lda #RS_STAIRWELL

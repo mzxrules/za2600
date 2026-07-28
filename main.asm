@@ -539,8 +539,11 @@ BANK_34
     INCLUDE "rs/Rs_RaftSpot.asm"
     INCLUDE "rs/Rs_ShoreItem.asm"
     INCLUDE "rs/Rs_Waterfall.asm"
+    ; !HACK pf_destroy must fall inside bank 35!
+    INCLUDE "rs/RsDestroy_Wall.asm"
+    INCLUDE "rs/RsDestroy_Bush.asm"
     INCLUDE "gen/pf_destroy.asm"
-    LOG_BANK_SIZE "-BANK 34/35- Engine", BANK_34
+    LOG_BANK_SIZE "-BANK 34/35- RoomScript", BANK_34
 
 ; ****************************************
 ; *               BANK 36                *

@@ -213,6 +213,8 @@ SLOT_F4_PL2     = RAMSEG_F4 | 30
 SLOT_F0_EN      = RAMSEG_F0 | 31
 SLOT_F0_ENDRAW  = RAMSEG_F0 | 32
 SLOT_F0_PU      = RAMSEG_F0 | 32
+
+; Rs_Init and Rs_Dest must be different memory segments
 SLOT_F0_RS_INIT = RAMSEG_F0 | 33
 SLOT_F0_RS0     = RAMSEG_F0 | 34
 SLOT_F4_RS1     = RAMSEG_F4 | 35

@@ -1,6 +1,28 @@
 #!/usr/bin/env python3
 from func_common import ToSnakeCase
 
+# pf_destroy.py's primary purpose is to create the scripts that handle the
+# two destructible overworld objects: bombable walls and burnable bushes.
+# It automates setting up the room in one of two states:
+# - The Blocked state where the object is alive
+# - The Opened state where the object is destroyed.
+
+# Doing this requires modifying room sprite pixels and positioning the ball
+# sprite (both for graphics and hit detection), which in turn requires a bit
+# of complex math to toggle off the correct playfield sprite bits
+
+# To solve this, pf_destroy.py creates RsInit_*_Blocked and RsInit_*_Opened
+# scripts for all walls and bushes, labels which can then be referenced in
+# ptr.py
+
+# While most RoomScripts will use the RsInit_*_Blocked script to initialize
+# the room state, the room scripts handling the normally open cave openings
+# will use the RsInit_Wall_Opened script to carve out the opening, which
+# saves on having to make specific room sprites for wall openings
+
+# Walls have a uniform size of 2x3 room sprite pixels
+# Bushes are similarly 2x2 room sprite pixels
+
 # Block PFRoom sprite is at offset (Y - 8) / 4
 # PF1L is $04-$1C inclusive, msb is leftmost
 # PF2  is $24-$5C inclusive, msb is rightmost
@@ -16,17 +38,28 @@ PF_OFF_LUT = {
 DESTROY_LOCATIONS = {}
 BALL_POSITION_LUT = {}
 
-# x, y, rs_binding, opened rs_Binding
+# x, y, blockedRs, openedRs
+
+# The location data is used to create RsInit scripts for the open and blocked
+# room states.
+# (x, y) sets the room position of the bush or wall object
+# blockedRs sets the initial RoomScript associated to that position.
+#   When not 'None', it also creates an alias RsInit_* that maps to an
+#   equivalent RsInit_*_PXXYY label
+# openedRs sets an optional RoomScript that is swapped to on #WRF_SV_DESTROY
+#   When not 'None', it also creates an alias RsInit_* that maps to an
+#   equivalent RsInit_*_PXXYY label
+
 bush_locations = [
-    (0x34,0x28, None, None),
     (0x40,0x1C, "Rs_EntDungBushBlocked", "Rs_EntDungBush"),
-    (0x40,0x2C, None, None),
-    (0x4C,0x3C, None, None),
-    (0x58,0x20, None, None),
-    (0x64,0x20, None, None),
-    (0x64,0x38, None, None),
-    (0x6C,0x18, None, None),
-    ]
+    (0x34,0x28, "Rs_EntCaveBushBlocked_P3428", None),
+    (0x40,0x2C, "Rs_EntCaveBushBlocked_P402C", None),
+    (0x4C,0x3C, "Rs_EntCaveBushBlocked_P4C3C", None),
+    (0x58,0x20, "Rs_EntCaveBushBlocked_P5820", None),
+    (0x64,0x20, "Rs_EntCaveBushBlocked_P6420", None),
+    (0x64,0x38, "Rs_EntCaveBushBlocked_P6438", None),
+    (0x6C,0x18, "Rs_EntCaveBushBlocked_P6C18", None),
+]
 
 wall_locations = [
     (0x14,0x38, "Rs_EntCaveWallLeftBlocked",    "Rs_EntCaveWallLeft"),
@@ -81,7 +114,7 @@ def can_be_predestroyed(worldX, worldY):
         return False
     return True
 
-def gen_pf_destroy(x, y, depth = 3):
+def generate_pf_destroy(x, y, depth = 3):
     pfy = get_pf_y_off(y)
     pfVar, mask = get_pf_x(x)
 
@@ -153,7 +186,7 @@ def generate_opening(x, y, depth, preDestroy, blockedRS, openedRS, label):
         output += generate_ball_pos(ax, ay)
         output += f'''
     jsr PF_Check_WRF_SV_DESTROY
-    beq {label}_Closed_{plabel}
+    beq {label}_Blocked_{plabel}
 '''.lstrip('\n')
         if openedRS is not None:
             output += f'''
@@ -166,7 +199,7 @@ def generate_opening(x, y, depth, preDestroy, blockedRS, openedRS, label):
         output += generate_ball_pos(bx, by)
         output += generate_roomRS_swap(openedRS)
         output += f'''
-{label}_Closed_{plabel}:
+{label}_Blocked_{plabel}:
     jsr {setball_label}
     jmp {destroy_label}
 
@@ -179,7 +212,7 @@ def generate_opening(x, y, depth, preDestroy, blockedRS, openedRS, label):
         output += generate_ball_pos(ax, ay)
         output += f'''
     jsr PF_Check_WRF_SV_DESTROY
-    beq {label}_Closed_{plabel}
+    beq {label}_Blocked_{plabel}
 '''.lstrip('\n')
         if openedRS is not None:
             output += f'''
@@ -192,7 +225,7 @@ def generate_opening(x, y, depth, preDestroy, blockedRS, openedRS, label):
         output += generate_roomRS_swap(openedRS)
         output += f'''
     jsr {destroy_label}
-{label}_Closed_{plabel}:
+{label}_Blocked_{plabel}:
     jmp {setball_label}
 
 '''.lstrip('\n')
@@ -213,7 +246,7 @@ def main_func():
     output = ""
     for k, depth in DESTROY_LOCATIONS.items():
         x, y = k
-        output += gen_pf_destroy(x,y, depth)
+        output += generate_pf_destroy(x,y, depth)
 
 #create ball pos lut
     output += f'''

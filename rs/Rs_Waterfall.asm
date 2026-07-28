@@ -7,4 +7,4 @@ Rs_Waterfall: SUBROUTINE
     ldx #$40
     lda #$38
     ldy #$30
-    jmp RS_TRY_ENTER_CAVE
+    jmp RS_TRY_ENTER_CAVE_ARG_Y
