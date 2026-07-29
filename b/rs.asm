@@ -161,11 +161,11 @@ Rs_EntCaveMid:
 ; Y = worldSY (Default is regA - 4)
 ;==============================================================================
 RS_TRY_ENTER_CAVE
-    pha
-    sec
-    sbc #4
     tay
-    pla
+    dey
+    dey
+    dey
+    dey
 RS_TRY_ENTER_CAVE_ARG_Y:
     cpx plX
     bne .rts
@@ -391,13 +391,17 @@ Rs_ExitDung2:
     lda #MS_PLAY_THEME_L
     jmp RETURN_WORLD
 
-STAIR_POS_P402C = 0
-STAIR_POS_P1834 = 1
-STAIR_POS_P7448 = 2
-STAIR_POS_P2828 = 3
-STAIR_POS_P401C = 4
-STAIR_POS_P5034 = 5
+STAIR_POS_P402C = #POS_ID_P402C
+STAIR_POS_P1834 = #POS_ID_P1834
+STAIR_POS_P7448 = #POS_ID_P7448
+STAIR_POS_P2828 = #POS_ID_P2828
+STAIR_POS_P401C = #POS_ID_P401C
+STAIR_POS_P5034 = #POS_ID_P5034
 
+TryPlaceStairs:
+    lda roomFlags
+    and #RF_EV_CLEAR
+    beq .rts
 ; Y = Stair Position LUT index
 PlaceStairs: ; SUBROUTINE
     ldx #EN_STAIRS_HIDE_IF_OBSCURED
@@ -429,19 +433,13 @@ PlaceStairs_Type:
     rts
 
 Rs_StairsBlockPath: ; SUBROUTINE
-    lda roomFlags
-    and #RF_EV_CLEAR
-    beq .rts
     ldy #STAIR_POS_P1834
-    bpl PlaceStairs ; jmp
+    bpl TryPlaceStairs ; jmp
 
 Rs_StairsBlock_P403C: ; SUBROUTINE
 Rs_Stairs: ;SUBROUTINE
-    lda roomFlags
-    and #RF_EV_CLEAR
-    beq .rts
     ldy #STAIR_POS_P402C
-    bpl PlaceStairs ; jmp
+    bpl TryPlaceStairs ; jmp
 
 Rs_StairsArmos:
     lda enType
@@ -457,11 +455,8 @@ Rs_StairsBlock_P402C:
 Rs_StairsBlockArrow:
 Rs_StairsBlock_P6C2C:
 Rs_StairsBlock_P1C2C: ; SUBROUTINE
-    lda roomFlags
-    and #RF_EV_CLEAR
-    beq .rts
     ldy #STAIR_POS_P7448
-    bpl PlaceStairs ; jmp
+    bpl TryPlaceStairs ; jmp
 
 Rs_StairsBlockSpiralKey:
     ldx #$DE
@@ -470,11 +465,8 @@ Rs_StairsBlockSpiralKey:
     lda #RS_STAIRS_BLOCK_SPIRAL
     sta roomRS
 Rs_StairsBlockSpiral: ; SUBROUTINE
-    lda roomFlags
-    and #RF_EV_CLEAR
-    beq .rts
     ldy #STAIR_POS_P2828
-    bpl PlaceStairs ; jmp
+    bpl TryPlaceStairs ; jmp
 
 Rs_StairsEast: ; SUBROUTINE
     lda rHaltType

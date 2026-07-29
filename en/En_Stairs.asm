@@ -42,10 +42,13 @@ EnStairs: SUBROUTINE
     rts
 
 EnStairs_Position: SUBROUTINE
+    lda #SLOT_F0_RS_INIT
+    sta BANK_SLOT
+
     ldy cdStairPos,x
     clc
     lda plX
-    sbc StairPosX,y
+    sbc PF_POSX_LUT,y
     sbc #8-1
     adc #8+8-1
 
@@ -53,31 +56,17 @@ EnStairs_Position: SUBROUTINE
 
     clc
     lda plY
-    sbc StairPosY,y
+    sbc PF_POSY_LUT,y
     sbc #8-1
     adc #8+8-1
     bcs .rts
 
 .place_stairs
-    lda StairPosX,y
+    lda PF_POSX_LUT,y
     sta en0X,x
-    lda StairPosY,y
+    lda PF_POSY_LUT,y
     sta en0Y,x
     lda #EN_STAIRS_DEFAULT
     sta cdStairType,x
 .rts
     rts
-
-
-StairPosX:
-    .byte #$40, #$18, #$74, #$28
-    .byte #$40, #$50
-StairBushPosX:
-    .byte #$40, #$34, #$40, #$4C
-    .byte #$58, #$64, #$64, #$6C
-StairPosY:
-    .byte #$2C, #$34, #$48, #$28
-    .byte #$1C, #$34
-StairBushPosY:
-    .byte #$1C, #$28, #$2C, #$3C
-    .byte #$20, #$20, #$38, #$18

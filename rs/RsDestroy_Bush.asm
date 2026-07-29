@@ -5,7 +5,7 @@
 Rs_EntDungBushBlocked:
 Rs_EntCaveBushBlocked_P3428:
 Rs_EntCaveBushBlocked_P402C:
-Rs_EntCaveBushBlocked_P4C3C:
+Rs_EntCaveBushBlocked_P4C44:
 Rs_EntCaveBushBlocked_P5820:
 Rs_EntCaveBushBlocked_P6420:
 Rs_EntCaveBushBlocked_P6438:
@@ -19,7 +19,7 @@ Rs_EntCaveBushBlocked_P6C18:
 ;----------
 ; More information can be found in pf_destroy.py
 ;==============================================================================
-RsDestroy_Bush: ; SUBROUTINE
+RsDestroy_Bush: SUBROUTINE
     ldy roomId
     lda rWorldRoomFlags,y
     and #WRF_SV_DESTROY
@@ -33,7 +33,7 @@ RsDestroy_Bush: ; SUBROUTINE
     bne .rts
     lda plItem2Time
     cmp #ITEM_ANIM_FIRE_BURNBUSH
-    bcc .rts
+    bne .rts
 
 ; opening destroyed
 RsDestroy_OpenAndRunRsInit
@@ -52,8 +52,6 @@ RsDestroy_OpenAndRunRsInit
     pha
     lda RsInitL,x
     pha
-    lda #SLOT_F0_RS0
-    sta BANK_SLOT
 ;   jmp RsInit_Bush_PXXYY
 .rts
     rts
@@ -64,6 +62,6 @@ RsDestroy_OpenAndRunRsInit
     beq .rts
     txa ; roomRS
     sec
-    sbc #RS_ENT_DUNG_BUSH_BLOCKED - (StairBushPosX - StairPosX)
+    sbc #RS_ENT_DUNG_BUSH_BLOCKED - #POS_ID_BUSH_START
     tay
     jmp PlaceStairs

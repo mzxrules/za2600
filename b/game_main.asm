@@ -212,6 +212,8 @@ endPFCollision
 
     lda roomENCount
     bne .Entity ; more enemies to kill
+    lda #SLOT_F0_RS0
+    sta BANK_SLOT
     jsr RsCheckItemAppear
 
 .Entity

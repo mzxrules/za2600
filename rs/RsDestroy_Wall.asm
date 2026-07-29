@@ -25,7 +25,8 @@ RsDestroy_Wall: SUBROUTINE
     cmp #PLAYER_BOMB
     bne .rts
     ldy plItemTimer
+    bpl .rts ; Bomb not alive
     cpy #ITEM_ANIM_BOMB_BREAKWALL
-    ; bmi .rts
-
     bpl RsDestroy_OpenAndRunRsInit ; jmp
+.rts
+    rts

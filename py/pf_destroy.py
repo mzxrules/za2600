@@ -36,7 +36,12 @@ PF_OFF_LUT = {
 }
 
 DESTROY_LOCATIONS = {}
-BALL_POSITION_LUT = {}
+POSITION_LUT = {
+    (0x00,0x80) : "POS_ID_P0080"
+}
+
+# !HACK
+POS_ID_BUSH_START_CONST = "POS_ID_BUSH_START = 1"
 
 # x, y, blockedRs, openedRs
 
@@ -54,7 +59,7 @@ bush_locations = [
     (0x40,0x1C, "Rs_EntDungBushBlocked", "Rs_EntDungBush"),
     (0x34,0x28, "Rs_EntCaveBushBlocked_P3428", None),
     (0x40,0x2C, "Rs_EntCaveBushBlocked_P402C", None),
-    (0x4C,0x3C, "Rs_EntCaveBushBlocked_P4C3C", None),
+    (0x4C,0x44, "Rs_EntCaveBushBlocked_P4C44", None),
     (0x58,0x20, "Rs_EntCaveBushBlocked_P5820", None),
     (0x64,0x20, "Rs_EntCaveBushBlocked_P6420", None),
     (0x64,0x38, "Rs_EntCaveBushBlocked_P6438", None),
@@ -67,6 +72,15 @@ wall_locations = [
     (0x6C,0x38, "Rs_EntCaveWallRightBlocked",   "Rs_EntCaveWallRight"),
     (0x28,0x20, "Rs_EntCaveWallBlocked_P2820",  "Rs_EntCaveWall_P2820"),
     (0x48,0x20, "Rs_EntCaveWallBlocked_P4820",  "Rs_EntCaveWall_P4820"),
+]
+
+stair_locations = [
+    (0x40,0x2C),
+    (0x18,0x34),
+    (0x74,0x48),
+    (0x28,0x28),
+    (0x40,0x1C),
+    (0x50,0x34)
 ]
 
 
@@ -135,12 +149,15 @@ def set_destroy_location(x, y, depth):
         DESTROY_LOCATIONS[(x,y)] = depth
 
 def set_ball_position(x,y):
-    BALL_POSITION_LUT.setdefault((x,y), len(BALL_POSITION_LUT))
-    BALL_POSITION_LUT.setdefault(get_ball_postXY(x,y),len(BALL_POSITION_LUT))
+    add_pos_to_lut(x,y)
+    add_pos_to_lut(*get_ball_postXY(x,y))
+
+def add_pos_to_lut(x,y):
+    POSITION_LUT.setdefault((x,y), f"POS_ID_P{x:02X}{y:02X}")
 
 def generate_ball_pos(x, y):
     return f'''
-    ldy #{BALL_POSITION_LUT[(x,y)]} ; (${x:02X}, ${y:02X})
+    ldy #{POSITION_LUT[(x,y)]}
 '''.lstrip('\n')
 
 def generate_roomRS_swap(openedRS):
@@ -233,8 +250,33 @@ def generate_opening(x, y, depth, preDestroy, blockedRS, openedRS, label):
 ##############################################
     return output
 
+def generate_position_lut():
+    output = f"{POS_ID_BUSH_START_CONST}\n"
+    for i, (k, v) in enumerate(POSITION_LUT.items()):
+        output += f'''
+{v} = {i}
+'''.lstrip('\n')
+    output += "\n"
+    #create ball pos lut
+    output += f'''
+PF_POSX_LUT:
+'''.lstrip('\n')
+    for x, y in POSITION_LUT:
+        output += f"    .byte #${x:02X}\n"
+
+    output += f'''
+PF_POSY_LUT:
+'''.lstrip('\n')
+    for x, y in POSITION_LUT:
+        output += f"    .byte #${y:02X}\n"
+    output += "\n"
+    return output
 
 def main_func():
+    # bush locations must be added in order to pos lut
+    for x,y,_,_ in bush_locations:
+        add_pos_to_lut(x, y)
+
     for x,y,_,_ in bush_locations:
         set_destroy_location(x,y, 2)
         set_ball_position(x,y)
@@ -243,24 +285,14 @@ def main_func():
         set_destroy_location(x,y, 3)
         set_ball_position(x,y)
 
+    for x,y in stair_locations:
+        add_pos_to_lut(x, y)
+
     output = ""
     for k, depth in DESTROY_LOCATIONS.items():
         x, y = k
         output += generate_pf_destroy(x,y, depth)
 
-#create ball pos lut
-    output += f'''
-PF_BallX_LUT:
-'''.lstrip('\n')
-    for x, y in BALL_POSITION_LUT:
-        output += f"    .byte #${x:02X}\n"
-
-    output += f'''
-PF_BallY_LUT:
-'''.lstrip('\n')
-    for x, y in BALL_POSITION_LUT:
-        output += f"    .byte #${y:02X}\n"
-    output += "\n"
 
 # create subroutine for extracting flag
     pf_subroutine = f'''
@@ -275,9 +307,9 @@ PF_SetBallWall: SUBROUTINE
     sta wBLH
 ; y = position lut index
 PF_SetBallPos: SUBROUTINE
-    lda PF_BallX_LUT,y
+    lda PF_POSX_LUT,y
     sta blX
-    lda PF_BallY_LUT,y
+    lda PF_POSY_LUT,y
     sta blY
     rts
 
@@ -293,5 +325,8 @@ PF_SetBallPos: SUBROUTINE
 
     with open(f'gen/pf_destroy.asm', "w") as file:
         file.write(output)
+
+    with open(f'gen/pf_pos_lut.asm', "w") as file:
+        file.write(generate_position_lut())
 
 main_func()

@@ -148,7 +148,7 @@
 49>Cv_Path3
 4A>Rs_EntCaveWallRight
 4A>Cv_Shop2
-4B>Rs_EntCaveBushBlocked_P4C3C
+4B>Rs_EntCaveBushBlocked_P4C44
 4B>Cv_Potion
 4C>Rs_None
 4C>zz0

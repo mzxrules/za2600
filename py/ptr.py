@@ -228,7 +228,7 @@ RoomScript_Table = [
     "Rs_EntDungBushBlocked",        "RsInit_EntDungBushBlocked",
     "Rs_EntCaveBushBlocked_P3428",  "RsInit_Bush_P3428",
     "Rs_EntCaveBushBlocked_P402C",  "RsInit_Bush_P402C",
-    "Rs_EntCaveBushBlocked_P4C3C",  "RsInit_Bush_P4C3C",
+    "Rs_EntCaveBushBlocked_P4C44",  "RsInit_Bush_P4C44",
     "Rs_EntCaveBushBlocked_P5820",  "RsInit_Bush_P5820",
     "Rs_EntCaveBushBlocked_P6420",  "RsInit_Bush_P6420",
     "Rs_EntCaveBushBlocked_P6438",  "RsInit_Bush_P6438",
