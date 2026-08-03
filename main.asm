@@ -436,6 +436,7 @@ BANK_28
     INCLUDE "pl/PlDraw_Sword.asm"
     INCLUDE "pl/PlDraw_SwordFx.asm"
     INCLUDE "pl/PlDraw_WandFx.asm"
+    INCLUDE "pl/PlDraw_RangFx.asm"
 
     LOG_BANK_SIZE "-BANK 28- PlDraw", BANK_28
 
@@ -447,9 +448,10 @@ BANK_28
     RORG $F000
 
 BANK_29
+    INCLUDE "gen/pl_input_mov_lut.asm"
     INCLUDE "c/player_input.asm"
 
-    LOG_BANK_SIZE "-BANK 29- Player", BANK_29
+    LOG_BANK_SIZE "-BANK 29- Player Input", BANK_29
 
 ; ****************************************
 ; *               BANK 30                *

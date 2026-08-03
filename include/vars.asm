@@ -767,7 +767,13 @@ HALT_TYPE_PAUSE_GAME        = 11
  RW HaltTask,           ds 1
 
  RW KillCount,          ds 1 ; Bonus drop count. Negative values are zero
+
+ RW INPT_SETTINGS,      ds 1
 HALT_VARS_SIZE          = . - rHALT_VARS
+
+ RW INPTJ,              ds 1 ; xxxx1111 is player 1 SWCHA bitpattern
+ RW INPTAB,             ds 1 ; 10000000 - Fire Button
+                             ; 01000000 - Menu Button
 RW_WORLD                = .
 
     ORG $F900

@@ -6,7 +6,7 @@
 
     ;align 256
 
-    INCLUDE "spr/spr_nocontroller.asm"
+;   INCLUDE "spr/spr_nocontroller.asm"
     INCLUDE "spr/spr_titledemo.asm"
 
 ENTRY: SUBROUTINE ; Address FC00
@@ -86,9 +86,11 @@ ENTRY_INIT:  ; Address F000
     bne .init48KernMem
 
 ENTRY_KERNEL:
-    ldx #$3
+    ldx #$42
+    stx roomFlags
+    ldx #1 + #3         ; 90 + 3
     stx roomTimer
-    ldx #11
+    ldx #13
     stx roomDY
 
 ENTRY_VERTICAL_SYNC: SUBROUTINE
@@ -148,11 +150,6 @@ ENTRY_VERTICAL_SYNC: SUBROUTINE
     cpy roomDY
     bne .preframe_delay
     sty PMapDrawTemp0
-
-    bit roomFlags
-    bmi .setup_title
-    jsr ENTRY_SETUP_DRAW_NOINPUT
-    jmp .cont
 .setup_title
     jsr ENTRY_SETUP_TITLE
 
@@ -173,27 +170,14 @@ ENTRY_POST_DRAW:
 
 .check_state
     bit roomFlags
-    bmi .update_title_timer
+    bvc .end_input_test
+    dec roomFlags
 
 .input_test
-    ldx #$3
     lda INPT1
-    bmi .input_pass
-    stx roomTimer
-.input_pass
-    dec roomTimer
-    bne .verticalSync
+    sta wINPT_SETTINGS
+.end_input_test
 
-    lda #$80
-    sta roomFlags
-    lda #$1 ; Display Delay $90
-    sta roomTimer
-    lda #13
-    sta roomDY
-.verticalSync
-    jmp ENTRY_VERTICAL_SYNC
-
-.update_title_timer
     dec roomTimer
     beq ENTRY_START_GAME
     jmp ENTRY_VERTICAL_SYNC
@@ -254,6 +238,7 @@ ENTRY_START_GAME:
     sty wHaltType
     jmp MAIN_ENTRY
 
+/*
 ENTRY_SETUP_DRAW_NOINPUT:
     TEX48P RAMSEG_F4, SprNoController, 0
     TEX48P RAMSEG_F4, SprNoController, 1
@@ -262,6 +247,7 @@ ENTRY_SETUP_DRAW_NOINPUT:
     TEX48P RAMSEG_F4, SprNoController, 4
     TEX48P RAMSEG_F4, SprNoController, 5
     rts
+*/
 
 ENTRY_SETUP_TITLE:
     TEX48P RAMSEG_F4, SprTitleDemo, 0

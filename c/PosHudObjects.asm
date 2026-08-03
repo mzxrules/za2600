@@ -75,4 +75,35 @@ PosHudObjects_Cycle18:
     sta HMOVE
 ;==============================================================================
 
+    lda #0      ; LoaD Accumulator with 0 so D1=0
+    ; disable VDEL for HUD drawing
+    sta VDELP0
+    sta VDELP1
+    ;sta PF0     ; blank the playfield
+    ;sta PF1
+    ;sta PF2
+    ;sta GRP0    ; blanks player0 if VDELP0 was off
+    ;sta GRP1    ; blanks player0 if VDELP0 was on, player1 if VDELP1 was off
+    ;sta GRP0    ; blanks                           player1 if VDELP1 was on
+    sta WSYNC
+    sta VSYNC
+
+; Set input variables
+    lda SWCHA
+    lsr
+    lsr
+    lsr
+    lsr
+    sta wINPTJ
+    lda INPT4
+    rol
+    lda INPT1
+    bit rINPT_SETTINGS
+    bmi .ctrl_genesis
+; Double joystick
+    lda INPT5
+.ctrl_genesis
+    ror
+    and #$C0
+    sta wINPTAB
     rts

@@ -693,6 +693,85 @@ def get_pftransfer_lut():
         file.write("bit_mirror_nybble_swap:\n")
         file.write(ToAsm(mirror_nybble,16))
 
+def get_pl_input_lut():
+    input_kv_lut = {
+        0 : "_",
+        1 : "U",
+        2 : "D",
+        4 : "L",
+        8 : "R"
+    }
+
+    input_dp_lut = {
+        # dir : ptr
+        "_" : "#<(MovePlayerN-1)",
+        "U" : "#<(MovePlayerU-1)",
+        "D" : "#<(MovePlayerD-1)",
+        "L" : "#<(MovePlayerL-1)",
+        "R" : "#<(MovePlayerR-1)",
+    }
+    input_dxy_lut = {
+        # dir : x or y
+        "_" : "plX",
+        "U" : "plX",
+        "D" : "plX",
+        "L" : "plY",
+        "R" : "plY",
+    }
+    input_dmpat_lut = {
+        "_" : ("____", 0),
+        "R" : ("RDUU", 4),
+        "L" : ("LDUU", 8),
+        "D" : ("DLRR", 12),
+        "U" : ("ULRR", 16),
+    }
+
+    input_pattern_off = []
+    input_axis = []
+    input_dmpat = []
+
+    for i in range(16):
+        swcha_str = ""
+        for j in range(3, -1, -1):
+            swcha_str += input_kv_lut[(i^0xF) & (1 << j)]
+
+        work_swcha_str = swcha_str.replace("RL","__").replace("DU","__")
+
+        dir = '_'
+
+        if 'R' in work_swcha_str:
+            dir = 'R'
+        elif 'L' in work_swcha_str:
+            dir = 'L'
+        elif 'D' in work_swcha_str:
+            dir = 'D'
+        elif 'U' in work_swcha_str:
+            dir = 'U'
+
+        select_dmpat = input_dmpat_lut[dir]
+
+        input_axis.append(input_dxy_lut[select_dmpat[0][0]])
+        input_pattern_off.append(select_dmpat[1])
+
+        # print_str = f"{i:02d}: {swcha_str} -> {select_dmpat[0]}"
+        # print(print_str)
+
+    output = ""
+    for _,v in input_dmpat_lut.items():
+        s, i = v
+
+        for c in s:
+            input_dmpat.append(input_dp_lut[c])
+
+    output += "PlInput_DirMov_AxisCheckOff:\n"
+    output += ToAsm2(input_axis,4)
+    output += "PlInput_DirMov_PtrLo:\n"
+    output += ToAsm2(input_dmpat,4)
+    output += "PlInput_DirMov_PatternOff:\n"
+    output += ToAsm(input_pattern_off,4)
+
+    with open(f'gen/pl_input_mov_lut.asm', 'w') as file:
+        file.write(output)
 
 def get_roomheight():
     roomHeight = []
@@ -722,6 +801,7 @@ get_rand_8x8_spawn()
 get_pftransfer_lut()
 get_pfscroll_lut()
 get_obj_clamp()
+get_pl_input_lut()
 
 with open(f'gen/bitcount.asm', "w") as file:
     file.write(bitcountOut)

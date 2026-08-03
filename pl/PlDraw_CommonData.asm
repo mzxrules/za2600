@@ -34,3 +34,10 @@ WeaponOffY_4px:
     .byte 3, 3, 7, -3
 WeaponOffY_8px:
     .byte 3, 3, 7, -7
+
+; Drawn displacement from mi0X
+WeaponOffX_rang:
+    .byte 3 -4, 2 -4
+
+WeaponOffY_rang:
+    .byte 2, 3

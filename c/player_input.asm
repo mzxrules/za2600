@@ -2,9 +2,52 @@
 ; mzxrules 2022
 ;==============================================================================
 
+; Carry stores "Is PS_LOCK_AXIS set?"
+; Zero flags stores directional axis:
+; 0 = x-axis
+; 1 = y-axis
+MovePlayer:
+MovePlayerR: SUBROUTINE
+    bcc .MovePlayerRFr
+    bne .rts
+.MovePlayerRFr
+    lda #PL_DIR_R
+    sta plDir
+    inc plX
+.rts
+    rts
+
+MovePlayerL:
+    bcc .MovePlayerLFr
+    bne .rts
+.MovePlayerLFr
+    lda #PL_DIR_L
+    sta plDir
+    dec plX
+    rts
+
+MovePlayerD:
+    bcc .MovePlayerDFr
+    beq .rts
+.MovePlayerDFr
+    lda #PL_DIR_D
+    sta plDir
+    dec plY
+    rts
+
+MovePlayerU:
+    bcc .MovePlayerUFr
+    beq .rts
+.MovePlayerUFr
+    lda #PL_DIR_U
+    sta plDir
+    inc plY
+MovePlayerN:
+    rts
+
 PlayerPause: SUBROUTINE
-    bit INPT1
-    bmi .skipCheckForPause
+    bit rINPTAB
+    bvs .skipCheckForPause
     lda plItemTimer
     bmi .skipCheckForPause
 ; Check Flute Warp in
@@ -30,7 +73,7 @@ PlayerInput: SUBROUTINE
     bit plState
     beq .InputContinue
     lda plState
-    and #~PS_USE_ITEM
+    and #~#PS_USE_ITEM
     sta plState
     lda plState2
     and #PS_ACTIVE_ITEM
@@ -44,7 +87,7 @@ PlayerInput: SUBROUTINE
     cmp #INPT_FIRE_PREV ; Test if fire pressed last frame, store in carry
     and #~[INPT_FIRE_PREV + PS_USE_ITEM] ; mask out button held and use current item event
     ora #$80 ; INPT_FIRE_PREV
-    bit INPT4
+    bit rINPTAB
     bmi .FireNotHit ; Button not pressed
     eor #$80 ; invert flag
     bcc .FireNotHit ; Button held down
@@ -111,102 +154,25 @@ PlayerInput: SUBROUTINE
     and #PS_LOCK_MOVE_EN | #PS_LOCK_MOVE_IT
     bne .rts
 
-    lda SWCHA
-    and #$F0
+; Move by joystick:
+    ldy rINPTJ
+    ldx PlInput_DirMov_AxisCheckOff,y
+    lda $00,x
+    and #3
+    ora PlInput_DirMov_PatternOff,y
+    tax
+    lda #>MovePlayer
+    pha
+    lda PlInput_DirMov_PtrLo,x
+    pha
 
-ContRight:
-    asl
-    bcs ContLeft
-    lda plY
-    and #(GRID_STEP - 1)
-    beq MovePlayerRight
-    and #(GRID_STEP / 2)
-    beq MovePlayerDown
-    jmp MovePlayerUp
-
-MovePlayerRight:
+; Set flags for MovePlayer* routines
     lda plState
     lsr ; PS_LOCK_AXIS
-    bcc .MovePlayerRightFr
     lda #2
     bit plDir
-    bne .rts
-.MovePlayerRightFr
-    lda #PL_DIR_R
-    sta plDir
-    inc plX
+
 .rts
-    rts ;jmp ContFin
-
-ContLeft:
-    asl
-    bcs ContDown
-    lda plY
-    and #(GRID_STEP - 1)
-    beq MovePlayerLeft
-    and #(GRID_STEP / 2)
-    beq MovePlayerDown
-    jmp MovePlayerUp
-
-MovePlayerLeft:
-    lda plState
-    lsr ; PS_LOCK_AXIS
-    bcc .MovePlayerLeftFr
-    lda #2
-    bit plDir
-    bne .rts
-.MovePlayerLeftFr
-    lda #PL_DIR_L
-    sta plDir
-    dec plX
-    rts ;jmp ContFin
-
-ContDown:
-    asl
-    bcs ContUp
-    lda plX
-    and #(GRID_STEP - 1)
-    beq MovePlayerDown
-    and #(GRID_STEP / 2)
-    beq MovePlayerLeft
-    jmp MovePlayerRight
-
-MovePlayerDown:
-    lda plState
-    lsr ; PS_LOCK_AXIS
-    bcc .MovePlayerDownFr
-    lda #2
-    bit plDir
-    beq .rts
-.MovePlayerDownFr
-    lda #PL_DIR_D
-    sta plDir
-    dec plY
-    rts ;jmp ContFin
-
-ContUp:
-    asl
-    bcs ContFin
-    lda plX
-    and #(GRID_STEP - 1)
-    beq MovePlayerUp
-    and #(GRID_STEP / 2)
-    beq MovePlayerLeft
-    jmp MovePlayerRight
-
-MovePlayerUp:
-    lda plState
-    lsr ; PS_LOCK_AXIS
-    bcc .MovePlayerUpFr
-    lda #2
-    bit plDir
-    beq .rts
-.MovePlayerUpFr
-    lda #PL_DIR_U
-    sta plDir
-    inc plY
-
-ContFin:
     rts
 
 PlayerRecoilDist:

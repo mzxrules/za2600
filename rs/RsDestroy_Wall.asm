@@ -20,12 +20,19 @@ RsDestroy_Wall: SUBROUTINE
 ; Test if ball collision occurred
     bit CXM0FB
     bvc .rts
+; Active Item is Bomb
     lda plState2
     and #PS_ACTIVE_ITEM
     cmp #PLAYER_BOMB
     bne .rts
+; Bomb not alive
     ldy plItemTimer
-    bpl .rts ; Bomb not alive
+    bpl .rts
+; Bomb was not drawn last frame
+    lda plItem2Time
+    ror
+    bcs .rts
+
     cpy #ITEM_ANIM_BOMB_BREAKWALL
     bpl RsDestroy_OpenAndRunRsInit ; jmp
 .rts

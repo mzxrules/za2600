@@ -7,7 +7,7 @@ Pause_Menu_Input: SUBROUTINE
     lda plState
     cmp #INPT_FIRE_PREV
     ora #INPT_FIRE_PREV
-    bit INPT4
+    bit rINPTAB
     bmi .FireNotHit
     eor #$80
     sta plState
@@ -15,8 +15,8 @@ Pause_Menu_Input: SUBROUTINE
 .FireNotHit
     sta plState
 
-    bit INPT1
-    bmi .skipEndPause
+    bit rINPTAB
+    bvs .skipEndPause
 .endPause
     lda #HALT_KERNEL_GAMEVIEW
     sta wHaltKernelId
@@ -37,32 +37,27 @@ Pause_Menu_Input: SUBROUTINE
 ; Y = PCursor
     tay
 
-    lda SWCHA
-    and #$F0
+    lda rINPTJ
 
-.ContRight
-    asl
-    bcs .ContLeft
-    bcc .pickRight ; jmp
-.ContLeft
-    asl
-    bcs .ContDown
-    bcc .pickLeft ; jmp
-.ContDown
-    asl
-    bcs .ContUp
-    jmp .pickRight
 .ContUp
-    asl
+    lsr
+    bcc .pickLeft
+.ContDown
+    lsr
+    bcc .pickRight
+.ContLeft
+    lsr
+    bcc .pickLeft
+.ContRight
+    lsr
     bcs .rts
-    jmp .pickLeft
-    rts
+;   bcc .pickRight ; jmp
 
 .pickRight
     lda Pause_Menu_Item_Next+1,y
     jsr PickItemDel
     beq .pickRight
-    bne .selectedItem
+    bne .selectedItem ; jmp
 
 .pickLeft
     lda Pause_Menu_Item_Next-1,y

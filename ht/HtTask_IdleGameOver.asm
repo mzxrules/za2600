@@ -16,7 +16,7 @@ HtTask_IdleGameOver: SUBROUTINE
     adc #0
     sta enInputDelay
     bne .rts
-    bit INPT4
+    bit rINPTAB
     bmi .rts
     lda roomId
     and #$7F

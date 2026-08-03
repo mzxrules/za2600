@@ -35,6 +35,8 @@ DivideLoop
     sta WSYNC
     sta HMOVE
     dec blX
+
+ALWAYS_RTS:
     rts
 
 Bit8:
@@ -161,22 +163,7 @@ VERTICAL_SYNC: SUBROUTINE
     sta VSYNC
     stx TIM64T ; 41 scanline timer
     inc Frame
-    jsr PosHudObjects_Cycle18
-
-    lda #0      ; LoaD Accumulator with 0 so D1=0
-    ; disable VDEL for HUD drawing
-    sta VDELP0
-    sta VDELP1
-    ;sta PF0     ; blank the playfield
-    ;sta PF1
-    ;sta PF2
-    ;sta GRP0    ; blanks player0 if VDELP0 was off
-    ;sta GRP1    ; blanks player0 if VDELP0 was on, player1 if VDELP1 was off
-    ;sta GRP0    ; blanks                           player1 if VDELP1 was on
-    sta WSYNC
-    sta VSYNC
-ALWAYS_RTS:
-    rts
+    jmp PosHudObjects_Cycle18
     LOG_SIZE "VERTICAL SYNC", VERTICAL_SYNC
 
 PlayerStunColors:
