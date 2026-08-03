@@ -206,27 +206,36 @@ EnMove_Card_WallCheck: SUBROUTINE
 ; X = enNum
 ; Y = EnMoveNextDir
 ;
-; EnMoveRandDirSeed is a number between 0 and 23, constructed such that:
+; EnMoveRandDirSeed is a number between 0 and 23, such that:
 ; xxx11 = The first pick out of 4 EN_DIR directions
-; xx1xx = Pick one of three permutation pattern
-; 11xxx = Pick one of three permutation pattern index (0-2)
+; xx1xx = permutation pattern
+; 11xxx = permutation pattern "roll" index (0-2)
 ;
 ; The goal is to randomly select an EN_DIR until either an unblocked direction
 ; is found, or all directions are exhausted. We start by generating a random
-; number between 0 and 23 for EnMoveRandDirSeed, and use that to generate
-; one of the 24 possible permutations of 4 directions with a lookup table.
+; number between 0 and 23 for EnMoveRandDirSeed. This selects one out of the
+; 24 possible permutations for selecting the 4 EN_DIR.
 ;
-; The first EN_DIR pick is encoded into the EnMoveRandDirSeed value, rather
-; than being stored in the look-up table. The next picks are harder to explain.
+; Then, we generate the permutation using the following algorithm:
 ;
-; Note that the second pick is from a set of 3 items, or 6 permutations. These
-; permutations can be generalized by the patterns [0, 1, 2] and [0, 2, 1],
-; in that all 6 permutations can be formed by "rolling" the pattern.
+; Pick 1 is directly encoded into the EnMoveRandDirSeed variable.
+; Pick 2 is nextdir_lut index (EnMoveRandDirSeed + 24 +  0) % 24
+; Pick 3 is nextdir_lut index (EnMoveRandDirSeed + 24 -  8) % 24
+; Pick 4 is nextdir_lut index (EnMoveRandDirSeed + 24 - 16) % 24
 ;
-; For each of the four directions, nextdir_lut contains a 3 byte sequence of
-; pattern [0, 1, 2], and a 3 byte sequence of pattern [0, 2, 1] such that the
-; first selected EN_DIR is omitted from the sequence. Thus the last three picks
-; are obtained by incrementing the permutation pattern index
+; The structure of nextdir_lut is somewhat tricky to explain.
+;
+; Note that after selecting the first direction, there are 3 remaining,
+; giving us 6 unique permutations. These can be further simplified
+; into two basic patterns: [0, 1, 2] and [0, 2, 1]
+; We can cover all 6 permutations by selecting one of the two patterns at
+; random, then "rolling" the digits in the pattern 0 to 2 places at random
+;
+; As such, an index into nextdir_lut is structured such that...
+; xxx11 = Offsets to a choose 3 permutation that omits the EN_DIR it matches
+; 111xx = Creates the choose 3 permutation id (0-6), where...
+; xx1xx = is an offset to one of the two basic permutation patterns and...
+; 11xxx = is the "roll" (0-2) that is stepped to fetch the pick 3 sequence
 ;==============================================================================
 EnMove_Card_RandDir: SUBROUTINE
     lda #3
