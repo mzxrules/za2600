@@ -62,7 +62,7 @@ En_Stalfos: SUBROUTINE
     lda enState,x
     and #EN_ENEMY_MOVE_RECOIL
     beq .normal_movement
-    jmp EnMove_Recoil
+    jmp EnMove_Card_Recoil
 
 .normal_movement
     ldy en0X,x

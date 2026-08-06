@@ -21,7 +21,8 @@ HtTask_AnimEast: SUBROUTINE
     ldy RSCR_EW_IndexStart,x
 
 .loop
-    jsr RoomScroll_Left
+    jmp RoomScroll_Left
+RoomScroll_Left_rts
     dey
     cpy roomScrollTemp
     bne .loop
@@ -51,7 +52,8 @@ HtTask_AnimWest: SUBROUTINE
     ldy RSCR_EW_IndexStart,x
 
 .loop
-    jsr RoomScroll_Right
+    jmp RoomScroll_Right
+RoomScroll_Right_rts
     dey
     cpy roomScrollTemp
     bne .loop
@@ -62,12 +64,18 @@ HtTask_AnimWest: SUBROUTINE
     rts
 
 HtTask_AnimEastWestColor: SUBROUTINE
-    ldy #ROOM_PX_HEIGHT-1
+    ldy #[#ROOM_PX_HEIGHT/2]-1
 .loop_color
     lda rCOLUPF_B,y
     sta wCOLUPF_A,y
     lda rCOLUBK_B,y
     sta wCOLUBK_A,y
+
+    lda rCOLUPF_B+10,y
+    sta wCOLUPF_A+10,y
+    lda rCOLUBK_B+10,y
+    sta wCOLUBK_A+10,y
+
     dey
     bpl .loop_color
     rts

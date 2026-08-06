@@ -53,7 +53,7 @@ RoomScroll_Left: SUBROUTINE
     lda rPF1_0A,y
     rol
     sta wPF1_0A,y
-    rts
+    jmp RoomScroll_Left_rts
 
 .PF2_carry_mask
     .byte  #$F7,  #$FF

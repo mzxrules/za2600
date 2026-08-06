@@ -100,7 +100,7 @@ En_Pols: SUBROUTINE
 .state_grounded_test_pos
 ; Check if current position is blocked
 
-    jsr EnMove_Card_RoomCheck
+    jsr EnMove_RoomSprCheck
     beq .state_grounded_test_seekdir
     lda enState,x
     ora #EN_POLS_STATE_BOUNCE
@@ -113,14 +113,14 @@ En_Pols: SUBROUTINE
     ldy enDir,x
     lda EnMoveNX
     clc
-    adc EnMoveDeltaX,y
+    adc MoveDir_DeltaX,y
     tax
 
     lda EnMoveNY
     clc
-    adc EnMoveDeltaY,y
+    adc MoveDir_DeltaY,y
 
-    jsr EnMove_Card_RoomCheck
+    jsr EnMove_RoomSprCheck
     beq .state_grounded_test_newdir
     lda enState,x
     ora #EN_POLS_STATE_BOUNCE

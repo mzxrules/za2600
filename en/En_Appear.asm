@@ -117,7 +117,7 @@ EnRandSpawn:
     lda room_spawn_y,y
     sta EnSysSpawnY
 
-    jsr EnCol_Room_XA_Unsafe
+    jsr EnCol_RoomSprCheck_XA_Unsafe
     bne EnRandSpawnRetry
 
     lda EnSysSpawnY

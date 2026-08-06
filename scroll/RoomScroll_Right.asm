@@ -62,7 +62,7 @@ RoomScroll_Right: SUBROUTINE
     rol
     ora #$F0
     sta wPF2_1A,y
-    rts
+    jmp RoomScroll_Right_rts
 
 .PF0_carry_mask
     .byte  #$EF,  #$FF

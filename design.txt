@@ -48,7 +48,8 @@ HIDDEN_CAVE Q1 TODO:
     78 - Bush
 
 Glitches:
-    The hitboxes for player missiles are skewed because m0X is used
+    * The hitboxes for player missiles are skewed because m0X is used
+    * Ganon can be spam-hit
 
 Level Issues:
     Q1 Level 3 room $69, has bomb drop and stairs east to raft.

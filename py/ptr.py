@@ -621,6 +621,7 @@ tbl = [
         "PlayerUpdateFluteFx2",
         "PlayerUpdateWandFx",
         "PlayerUpdateMeatFx",
+        "PlayerUpdateRangFx",
     ],
     bankLut=None),
     GameEnum("PlDrawItem", "PlDrawItem",
@@ -635,7 +636,7 @@ tbl = [
         "PlDraw_None",   # Flute
         "PlDraw_Wand",   # Wand
         "PlDraw_Sword",  # Meat
-        "PlDraw_None",   # Rang
+        "PlDraw_Sword",  # Rang
 
         "PlDraw_SwordFx",
         "PlDraw_FireFx",
@@ -643,6 +644,7 @@ tbl = [
         "PlDraw_FluteFx",
         "PlDraw_WandFx",
         "PlDraw_MeatFx",
+        "PlDraw_RangFx",
     ],
     bankLut=None),
     GameEnum("PlItemPick", "PlItemPick",

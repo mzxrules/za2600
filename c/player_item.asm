@@ -171,8 +171,38 @@ PlayerUseMeat: SUBROUTINE
     ldx #OBJ_PLM1
     jmp PlayerPlaceItemNearbyTypeB
 
-PlayerUseRang:
+PlayerUseRang: SUBROUTINE
+    lda plItem2Time
+    beq .continue
+    jmp PlayerUseSword
+
+.continue
+    ldx rINPTJ
+    lda RangDir_LUT,x
+    bpl .dir_found
+    lda plDir
+.dir_found
+    sta plItem2Dir
+
+    lda #PLAYER_RANG_FX
+    sta plState3
+
+    lda #-64
+    sta plItem2Time
+
+    ldy plDir
+    lda plX
+    sta plm1X
+    lda plY
+    sta plm1Y
+PlayerUpdateRangFx
     rts
+
+RangDir_LUT:
+    .byte        -1, #EN_DIR_D,  #EN_DIR_U,    -1
+    .byte #EN_DIR_R, #EN_DIR_RD, #EN_DIR_RU, #EN_DIR_R
+    .byte #EN_DIR_L, #EN_DIR_LD, #EN_DIR_LU, #EN_DIR_L
+    .byte        -1, #EN_DIR_D,  #EN_DIR_U,    -1
 
 ; Flute State
 ; plItemDir bvs resumes tornado after room transition

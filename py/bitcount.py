@@ -404,7 +404,7 @@ def get_room_px_check():
         0x18, 0x30, 0x60, 0xC0
     ]
     offset_pattern = [0] * 7 + [ROOM_PX_HEIGHT] * 17 + [ROOM_PX_HEIGHT * 2] * 7
-    with open(f'gen/roomcollision.asm', "w") as file:
+    with open(f'gen/room_collision_lut.asm', "w") as file:
         file.write("room_col8_mask:\n")
         file.write(ToAsm(bitmask_pattern))
         file.write("room_col8_off:\n")
@@ -490,10 +490,10 @@ def get_nextdir_lut():
     for i in range(0,24):
         step_lut[i] = f'{(i + 16) % 24:2d}'
 
-    with open(f'gen/nextdir.asm', "w") as file:
-        file.write("nextdir_lut:\n")
+    with open(f'gen/EnMove_RandDirLUT.asm', "w") as file:
+        file.write("EnMove_RandDirLUT:\n")
         file.write(ToAsm(lut,8))
-        file.write("nextdir_step_lut:\n")
+        file.write("EnMove_RandDirStepLUT:\n")
         file.write(ToAsm2(step_lut,8))
 
 def get_seek_lut():
@@ -551,8 +551,8 @@ def get_ord_bounds_lut():
             resultList.append(key)
     output += ToAsmLabel(resultList,8)
 
-    with open(f'gen/EnMoveOrd_WallCheckLUT.asm', "w") as file:
-        file.write("EnMoveOrd_WallCheckLUT:\n")
+    with open(f'gen/EnMove_Ord_BorderCheckLUT.asm', "w") as file:
+        file.write("EnMove_Ord_BorderCheckLUT:\n")
         file.write(output)
 
 def get_obj_clamp():

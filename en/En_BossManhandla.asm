@@ -272,7 +272,7 @@ En_BossManhandla: SUBROUTINE
 
 .bounce
     ldy enDir
-    lda EnMoveBounce,y
+    lda MoveDir_ReflectBounce,y
     sta enDir
     lda enState
     ora #EN_BOSS_MANHANDLA_END_BOUNCE

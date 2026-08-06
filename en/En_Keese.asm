@@ -155,7 +155,7 @@ En_Keese: SUBROUTINE
 
     ldy enHp,x
     lda En_Keese_BounceXR-1,y
-    jsr EnMove_Ord_WallCheck_BoardXR
+    jsr EnMove_Ord_BorderCheck_BoardXR
     sty enDir,x
 
 .think

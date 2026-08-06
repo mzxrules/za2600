@@ -131,7 +131,7 @@ En_LeeverRedMain: SUBROUTINE
     lda enState,x
     and #EN_ENEMY_MOVE_RECOIL
     beq .normal_movement
-    jmp EnMove_Recoil
+    jmp EnMove_Card_Recoil
 
 .normal_movement
     lda enState,x
@@ -217,7 +217,7 @@ En_LeeverGetSpawnTryXY: SUBROUTINE
     sta enLeeverTryY
     tay
     ldx enLeeverTryX
-    jsr EnCol_Room
+    jsr EnCol_RoomSprCheck
     bne .no_go2
     ldx enNum
     rts

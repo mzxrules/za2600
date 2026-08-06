@@ -58,7 +58,20 @@ En_Test: SUBROUTINE
     sta BANK_SLOT
     ldx plX
     ldy plY
-    jsr EnMove_Card_WallCheck_TEST
+
+; adjust x coordinate
+    txa
+    lsr
+    lsr
+    sta EnMoveNX
+
+; adjust y coordinate
+    tya
+    lsr
+    lsr
+    sta EnMoveNY
+
+    jsr EnMove_Card_WallCheck
     lda EnMoveBlockedDir
     sta itemRupees
 

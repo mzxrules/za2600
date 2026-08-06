@@ -260,25 +260,25 @@ PlayerMoveDir:
 PlayerMoveDel:
     lda plX
     clc
-    adc EnMoveDeltaX,y
+    adc MoveDir_DeltaX,y
     and #$7F
     sta plX
 
     lda plY
     clc
-    adc EnMoveDeltaY,y
+    adc MoveDir_DeltaY,y
     and #$7F
     sta plY
 
     rts
 
 
-EnMoveDeltaX:
+MoveDir_DeltaX:
     .byte -1,  1,  0,  0 ; cardinals
     .byte -1, -1,  1,  1 ; diagonals
     .byte -4,  4,  0,  0 ; cardinals 4x
 
-EnMoveDeltaY:
+MoveDir_DeltaY:
     .byte  0,  0,  1, -1 ; cardinals
     .byte  1, -1,  1, -1 ; diagonals
     .byte  0,  0,  4, -4 ; cardinals 4x

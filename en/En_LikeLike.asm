@@ -97,7 +97,7 @@ En_LikeLikeMain: SUBROUTINE
     and #EN_ENEMY_MOVE_RECOIL | #EN_LIKELIKE_LOCK
     cmp #EN_ENEMY_MOVE_RECOIL
     bne .normal_movement
-    jmp EnMove_Recoil
+    jmp EnMove_Card_Recoil
 
 .normal_movement
     ldy en0X,x

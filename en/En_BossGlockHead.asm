@@ -43,7 +43,7 @@ En_BossGlockHead: SUBROUTINE
 
 .bounce
     ldy enGlockHeadDir
-    lda EnMoveBounce,y
+    lda MoveDir_ReflectBounce,y
     sta enGlockHeadDir
     lda #$40
     sta enState+1

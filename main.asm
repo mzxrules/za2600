@@ -474,11 +474,11 @@ BANK_30
     RORG $F000
 
 BANK_31
-    INCLUDE "b/EnMove_Common.asm"
+    INCLUDE "el/MoveDir_Data.asm"
+    INCLUDE "gen/room_collision_lut.asm"
     INCLUDE "gen/En_DelLUT.asm"
     INCLUDE "gen/En_DelBankLUT.asm"
-    INCLUDE "el/EnCol_Room.asm"
-    INCLUDE "el/EnCol_Ball.asm"
+    INCLUDE "el/EnCol_RoomSprCheck.asm"
     INCLUDE "b/en.asm"
     INCLUDE "gen/EnSysEncounterTable.asm"
     LOG_BANK_SIZE "-BANK 31- Entity Common", BANK_31
@@ -622,12 +622,20 @@ BANK_39
     RORG $F000
 
 BANK_40
-    INCLUDE "b/EnMove_Common.asm"
+    INCLUDE "el/MoveDir_Data.asm"
+    INCLUDE "gen/room_collision_lut.asm"
+    INCLUDE "el/EnMoveDir.asm"
     INCLUDE "gen/EnMove_SeekDirLUT.asm"
-    INCLUDE "b/EnMove.asm"
+    INCLUDE "gen/EnMove_RandDirLUT.asm"
+    INCLUDE "el/EnMove_Card_WallCheck.asm"
+    INCLUDE "el/EnMove_Card_RandDir.asm"
+    INCLUDE "el/EnMove_Card_SeekDir.asm"
+    INCLUDE "el/EnMove_Card_NewDir.asm"
+    INCLUDE "el/EnMove_Card_ContDir.asm"
+    INCLUDE "el/EnMove_Card_Recoil.asm"
     INCLUDE "gen/EnMove_BallBlockedLUT.asm"
     INCLUDE "el/EnMove_Card_BorderCheck.asm"
-    INCLUDE "el/EnMove_Card_RoomCheck.asm"
+    INCLUDE "el/EnMove_RoomSprCheck.asm"
     align 128
     INCLUDE "gen/EnMove_OffgridLUT.asm"
     LOG_BANK_SIZE "-BANK 40- Entity Movement", BANK_40
@@ -672,8 +680,8 @@ BANK_42
     INCLUDE "en/EnDraw_Peehat.asm"
     INCLUDE "en/EnDraw_Vire.asm"
     INCLUDE "en/EnDraw_Wizrobe.asm"
-    INCLUDE "en/Endraw_Zol.asm"
-    INCLUDE "en/Endraw_Gel.asm"
+    INCLUDE "en/EnDraw_Zol.asm"
+    INCLUDE "en/EnDraw_Gel.asm"
     INCLUDE "en/EnDraw_Lynel.asm"
     INCLUDE "en/EnDraw_Pols.asm"
     INCLUDE "en/EnDraw_Armos.asm"
@@ -821,9 +829,15 @@ BANK_50
     RORG $F000
 
 BANK_51
-    INCLUDE "b/EnMove_Common.asm"
+    INCLUDE "el/MoveDir_Data.asm"
+    INCLUDE "gen/room_collision_lut.asm"
+    INCLUDE "el/EnMoveDir.asm"
     INCLUDE "gen/EnMove_SeekDirLUT.asm"
-    INCLUDE "b/EnMove2.asm"
+
+    INCLUDE "el/EnMove_Ord_SetSeekCenter.asm"
+    INCLUDE "el/EnMove_Ord_BorderCheck.asm"
+    INCLUDE "el/EnMove_Ord_SeekDir.asm"
+    INCLUDE "gen/EnMove_Ord_BorderCheckLUT.asm"
     LOG_BANK_SIZE "-BANK 51- Entity Movement (Ordinal)", BANK_51
 
 ; ****************************************

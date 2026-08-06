@@ -79,7 +79,7 @@ En_TektiteMain: SUBROUTINE
     beq .cont_bounce
     lda #SLOT_F0_EN_MOVE2
     sta BANK_SLOT
-    jsr EnMove_Ord_WallCheck
+    jsr EnMove_Ord_BorderCheck
     sty enDir,x
     jsr EnMoveDir
 .cont_bounce

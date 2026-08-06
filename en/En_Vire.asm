@@ -69,7 +69,7 @@ En_Vire: SUBROUTINE
     lda enState,x
     and #EN_ENEMY_MOVE_RECOIL
     beq .normal_movement
-    jsr EnMove_RecoilMove
+    jsr EnMove_Card_RecoilMove
 
     lda enState,x
     and #EN_ENEMY_MOVE_RECOIL
